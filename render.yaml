@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: karter-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod,demo
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: SWAGGER_ENABLED
+        value: "true"
+      - key: SESSION_TIMEOUT
+        value: 8h
+      - key: DB_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false

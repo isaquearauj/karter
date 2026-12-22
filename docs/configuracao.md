@@ -23,7 +23,7 @@ Atenção:
 ## 2. Clonar
 
 ```bash
-git clone https://github.com/pds-car-rental-team/car-rental-system.git
+git clone https://github.com/isaquearauj/car-rental-system.git
 cd car-rental-system
 ```
 
@@ -49,7 +49,7 @@ A primeira execução baixa as dependências e pode levar alguns minutos.
 
 Verificação: o terminal mostra `Started CarRentalApiApplication` e http://localhost:8080/swagger-ui.html abre a documentação da API.
 
-Esse comando sobe a API no perfil `dev`, que cadastra **clientes fictícios** quando a tabela está vazia.
+Esse comando sobe a API no perfil `dev`, que cadastra **dados fictícios** em todos os módulos (clientes, veículos, locações e lançamentos financeiros) e dois usuários iniciais quando o banco está vazio: `admin@karter.dev` (administrador) e `funcionario@karter.dev` (funcionário), ambos com a senha `karter123`.
 Pelo IntelliJ, rode a classe `CarRentalApiApplication` e informe `dev` em *Active profiles* para ter o mesmo comportamento.
 
 ## 5. Interface (frontend)
@@ -62,7 +62,7 @@ pnpm install
 pnpm dev
 ```
 
-Verificação: http://localhost:5173 abre a tela de clientes com a lista preenchida.
+Verificação: http://localhost:5173 abre a tela de login (`/login`). Ao entrar como administrador (`admin@karter.dev` / `karter123`), o sistema redireciona para o Painel (`/painel`); como funcionário (`funcionario@karter.dev` / `karter123`), redireciona para Locações (`/locacoes`).
 
 O frontend acessa a API pelo proxy do Vite (`/api` → `http://localhost:8080`), então não há configuração de endereço nem de CORS.
 
@@ -87,6 +87,12 @@ Só são necessárias se o padrão não servir para a sua máquina.
 | `DB_URL` | `jdbc:postgresql://localhost:5432/car_rental` | Endereço completo do banco |
 | `DB_USER` / `DB_PASSWORD` | `car_rental` | Credenciais do banco |
 | `SERVER_PORT` | `8080` | Porta da API |
+| `COOKIE_SECURE` | `false` | Marca os cookies de sessão e CSRF como `Secure` (use `true` sob HTTPS) |
+| `SESSION_TIMEOUT` | `8h` | Tempo de inatividade até a sessão expirar |
+| `ADMIN_EMAIL` | vazio | E-mail do administrador inicial fora do perfil `dev` |
+| `ADMIN_SENHA` | vazio | Senha do administrador inicial fora do perfil `dev` |
+| `ADMIN_NOME` | `Administrador` | Nome exibido para o administrador inicial |
+| `SWAGGER_ENABLED` | `true` (dev) / `false` (prod) | Habilita ou desabilita a interface `/swagger-ui.html` |
 
 **Frontend** — copie `frontend/.env.example` para `frontend/.env.local` (não versionado) e ajuste:
 
@@ -94,6 +100,9 @@ Só são necessárias se o padrão não servir para a sua máquina.
 | --- | --- | --- |
 | `API_PROXY_TARGET` | `http://localhost:8080` | Endereço da API, se você mudou `SERVER_PORT` |
 | `DEV_ALLOWED_HOSTS` | vazio | Acessar o Vite por outro nome de host (outra máquina da rede) |
+| `VITE_DEMO_MODE` | `false` | Exibe atalhos de acesso de demonstração na tela de login quando `true` |
+
+Para subir em produção ou publicar a demo na nuvem, veja [docs/deploy.md](deploy.md).
 
 Como definir uma variável de ambiente no terminal:
 

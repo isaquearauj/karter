@@ -6,6 +6,7 @@ Antes de escrever código, leia o documento da área em que vai mexer.
 | Documento | Leia quando for… |
 | --- | --- |
 | [configuracao.md](configuracao.md) | configurar o projeto na sua máquina ou resolver erro ao rodar |
+| [deploy.md](deploy.md) | subir o stack em produção com Docker Compose ou publicar a demo na nuvem |
 | [arquitetura.md](arquitetura.md) | começar qualquer história; criar um módulo novo |
 | [backend.md](backend.md) | escrever Java (controller, service, repository, DTO) |
 | [api.md](api.md) | criar ou alterar um endpoint |
