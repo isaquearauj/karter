@@ -1,7 +1,7 @@
 # Instruções para agentes de IA
 
 Sistema web de gestão de uma locadora de veículos (clientes, veículos, locações, devoluções, financeiro e indicadores).
-Trabalho em grupo da disciplina Processos e Desenvolvimento de Software, com Scrum e backlog no Jira (chaves `SCRUM-<n>`).
+Nasceu como trabalho em grupo da disciplina Processos e Desenvolvimento de Software, com Scrum e backlog no Jira (chaves `SCRUM-<n>` no histórico). Hoje o Jira não é mais usado: trabalho novo não leva chave.
 
 > `CLAUDE.md` é um link simbólico para este arquivo. **Edite sempre o `AGENTS.md`**; nunca transforme o `CLAUDE.md` em arquivo comum.
 
@@ -101,6 +101,6 @@ Confira também:
 
 ## Git
 
-- Prefira uma branch por história (`feat/SCRUM-<n>-descricao`). Commit direto na `main` só quando a pessoa pedir.
-- Commits em português, Conventional Commits, com a chave do Jira: `feat(clientes): bloquear CPF duplicado (SCRUM-22)`.
+- Prefira uma branch por funcionalidade (`feat/descricao`). Commit direto na `main` só quando a pessoa pedir.
+- Commits em português, Conventional Commits, sem chave do Jira: `feat(clientes): bloquear CPF duplicado`.
 - Não faça commit, push, force push ou reescrita de histórico sem a pessoa pedir.
