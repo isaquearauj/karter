@@ -17,7 +17,7 @@ spring:
           time_zone: UTC
 
 server:
-  port: ${SERVER_PORT:8080}
+  port: ${PORT:${SERVER_PORT:8080}}
   servlet:
     session:
       timeout: ${SESSION_TIMEOUT:8h}

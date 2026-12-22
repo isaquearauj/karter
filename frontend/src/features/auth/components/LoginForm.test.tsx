@@ -1,17 +1,23 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { ApiError } from '@/lib/http'
 
 import { LoginForm } from './LoginForm'
 
-function renderizar(onSubmit = vi.fn().mockResolvedValue(undefined)) {
-  render(<LoginForm onSubmit={onSubmit} />)
+const AVISO_COLD_START = 'Iniciando o servidor… no primeiro acesso isso pode levar até 50 segundos.'
+
+function renderizar(onSubmit = vi.fn().mockResolvedValue(undefined), modoDemo = false) {
+  render(<LoginForm onSubmit={onSubmit} modoDemo={modoDemo} />)
   return onSubmit
 }
 
 describe('LoginForm', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   it('exibe erros de validação e não envia quando os campos estão vazios', async () => {
     const onSubmit = renderizar()
 
@@ -46,5 +52,35 @@ describe('LoginForm', () => {
     await usuario.click(screen.getByRole('button', { name: 'Entrar' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(mensagem)
+  })
+
+  it('exibe aviso de servidor iniciando quando o envio demora mais de 3 segundos', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    let concluirEnvio: (() => void) | undefined
+    const onSubmit = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          concluirEnvio = resolve
+        }),
+    )
+    renderizar(onSubmit)
+    const usuario = userEvent.setup({ advanceTimers: (ms) => vi.advanceTimersByTime(ms) })
+
+    await usuario.type(screen.getByLabelText('E-mail'), 'admin@karter.dev')
+    await usuario.type(screen.getByLabelText('Senha'), 'karter123')
+    await usuario.click(screen.getByRole('button', { name: 'Entrar' }))
+
+    expect(screen.getByRole('button', { name: 'Entrando…' })).toBeDisabled()
+    expect(screen.queryByText(AVISO_COLD_START)).not.toBeInTheDocument()
+
+    act(() => {
+      vi.advanceTimersByTime(3_000)
+    })
+    expect(screen.getByText(AVISO_COLD_START)).toBeInTheDocument()
+
+    await act(async () => {
+      concluirEnvio?.()
+    })
+    expect(screen.queryByText(AVISO_COLD_START)).not.toBeInTheDocument()
   })
 })

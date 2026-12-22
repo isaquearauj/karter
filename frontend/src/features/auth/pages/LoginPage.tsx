@@ -25,13 +25,17 @@ const DESTAQUES = [
   },
 ]
 
+interface Props {
+  modoDemo?: boolean
+}
+
 function extrairAvisoSessao(state: unknown): string | null {
   if (typeof state !== 'object' || state === null || !('avisoSessaoExpirada' in state)) return null
   const aviso = (state as { avisoSessaoExpirada?: unknown }).avisoSessaoExpirada
   return typeof aviso === 'string' && aviso.length > 0 ? aviso : null
 }
 
-export function LoginPage() {
+export function LoginPage({ modoDemo = import.meta.env.VITE_DEMO_MODE === 'true' }: Props = {}) {
   const { data: usuario, isPending } = useSessao()
   const login = useLogin()
   const navigate = useNavigate()
@@ -104,6 +108,7 @@ export function LoginPage() {
           )}
 
           <LoginForm
+            modoDemo={modoDemo}
             onSubmit={async (credenciais) => {
               const autenticado = await login.mutateAsync(credenciais)
               const destino = destinoVoltar ?? rotaInicialPorPerfil(autenticado.perfil)
