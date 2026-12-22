@@ -1,9 +1,12 @@
 /**
  * Cliente HTTP único da aplicação. Toda chamada à API passa por aqui, para que
- * o tratamento de erro (Problem Details, RFC 9457) fique em um só lugar.
+ * o tratamento de erro (Problem Details, RFC 9457), o cabeçalho CSRF e o aviso
+ * de sessão expirada fiquem em um só lugar.
  */
 
 const BASE_URL = '/api/v1'
+const METODOS_COM_CSRF = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
+const CAMINHOS_SEM_EXPIRAR_SESSAO = new Set(['/auth/me', '/auth/login', '/auth/logout'])
 
 export interface ErroDeCampo {
   campo: string
@@ -33,6 +36,30 @@ interface Opcoes {
   signal?: AbortSignal
 }
 
+let aoExpirarSessao: (() => void) | null = null
+
+/** Registra a ação global executada quando uma rota protegida responde 401. */
+export function registrarSessaoExpirada(handler: (() => void) | null) {
+  aoExpirarSessao = handler
+}
+
+function lerCookie(nome: string): string | null {
+  if (typeof document === 'undefined' || !document.cookie) return null
+  const prefixo = `${nome}=`
+  for (const parte of document.cookie.split(';')) {
+    const item = parte.trim()
+    if (item.startsWith(prefixo)) {
+      const valor = item.slice(prefixo.length)
+      try {
+        return decodeURIComponent(valor)
+      } catch {
+        return valor
+      }
+    }
+  }
+  return null
+}
+
 function montarUrl(caminho: string, params?: Parametros) {
   const query = new URLSearchParams()
   for (const [chave, valor] of Object.entries(params ?? {})) {
@@ -42,12 +69,28 @@ function montarUrl(caminho: string, params?: Parametros) {
   return `${BASE_URL}${caminho}${sufixo}`
 }
 
+function montarCabecalhos(metodo: string, temCorpo: boolean): Record<string, string> | undefined {
+  const cabecalhos: Record<string, string> = {}
+  if (temCorpo) {
+    cabecalhos['Content-Type'] = 'application/json'
+  }
+  if (METODOS_COM_CSRF.has(metodo)) {
+    const tokenCsrf = lerCookie('XSRF-TOKEN')
+    if (tokenCsrf) {
+      cabecalhos['X-XSRF-TOKEN'] = tokenCsrf
+    }
+  }
+  return Object.keys(cabecalhos).length > 0 ? cabecalhos : undefined
+}
+
 export async function http<T>(caminho: string, opcoes: Opcoes = {}): Promise<T> {
+  const metodo = opcoes.method ?? 'GET'
   let resposta: Response
   try {
     resposta = await fetch(montarUrl(caminho, opcoes.params), {
-      method: opcoes.method ?? 'GET',
-      headers: opcoes.body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      method: metodo,
+      credentials: 'same-origin',
+      headers: montarCabecalhos(metodo, opcoes.body !== undefined),
       body: opcoes.body === undefined ? undefined : JSON.stringify(opcoes.body),
       signal: opcoes.signal,
     })
@@ -58,6 +101,10 @@ export async function http<T>(caminho: string, opcoes: Opcoes = {}): Promise<T> 
 
   if (!resposta.ok) {
     const problema = await resposta.json().catch(() => null)
+    const caminhoBase = caminho.split('?')[0]
+    if (resposta.status === 401 && !CAMINHOS_SEM_EXPIRAR_SESSAO.has(caminhoBase)) {
+      aoExpirarSessao?.()
+    }
     throw new ApiError(resposta.status, problema?.detail ?? MENSAGEM_PADRAO, problema?.erros ?? [])
   }
 

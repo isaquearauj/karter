@@ -23,11 +23,22 @@ Cada módulo tem **uma rota**: cadastro, edição e exclusão acontecem em modal
 - Proibido `any`. Tipos de resposta da API ficam em `api.ts` e espelham o `Response` do backend.
 - Imports com o alias `@/` (`@/lib/http`), não com caminhos relativos longos.
 
-**Chamadas à API**
+**Chamadas à API e autenticação**
 - Sempre por `http()` de `@/lib/http`. Nunca use `fetch` ou `axios` direto em componente.
+- O `http()` envia `credentials: 'same-origin'` em toda requisição e inclui o cabeçalho `X-XSRF-TOKEN` (lido do cookie `XSRF-TOKEN`) em `POST`, `PUT`, `PATCH` e `DELETE`. O cookie CSRF é renovado pelo backend em `GET /api/v1/auth/me` (inclusive quando responde `401`).
+- Em qualquer rota protegida (fora de `/auth/me`, `/auth/login` e `/auth/logout`), uma resposta `401` dispara o handler global registrado em `main.tsx`: limpa todo o cache do `QueryClient`, redireciona para `/login?voltar=<rota-atual>` e exibe o aviso `"Sua sessão expirou. Entre novamente."`.
 - Sempre com TanStack Query: `useQuery` para ler, `useMutation` para gravar. Nunca `useEffect` + `useState` para buscar dados.
 - Cada feature exporta hooks (`useClientes`, `useSalvarCliente`); componentes não conhecem URLs.
 - Após gravar, invalide as consultas do módulo (`queryClient.invalidateQueries`).
+
+**Sessão e proteção de rotas**
+- Os hooks e utilitários compartilhados de sessão ficam em `@/lib/sessao` (`useSessao`, `useLogin`, `useLogout`, `useAlterarSenha`, `rotaInicialPorPerfil`, `sanitizarDestinoVoltar`), para que `app/` e outras features possam ler a sessão ou os tipos de perfil sem importar de outra feature.
+- `useSessao()` consulta `GET /auth/me` e trata `401` como `null` ("sem sessão"), nunca como erro de tela. Nenhum dado de usuário ou token vai para `localStorage`/`sessionStorage`.
+- `useLogout()` chama `POST /auth/logout` (tratando `401` como sessão já encerrada) e o chamador limpa todo o cache do `QueryClient` (`limparSessaoNoCache`) enquanto navega para `/login` limpo; o backend já rotaciona o cookie `XSRF-TOKEN` na própria resposta do logout.
+- A guarda de rotas fica em `src/app/components/RotaProtegida.tsx`:
+  - Enquanto `useSessao()` resolve, exibe `CarregandoTela` (evita piscar `/login`).
+  - Sem sessão, redireciona para `/login?voltar=<rota>` (o destino de `voltar` é sempre validado por `sanitizarDestinoVoltar`, aceitando apenas caminhos internos que começam com `/` e nunca `//`).
+  - Para proteger uma rota nova apenas para administradores, coloque-a dentro do grupo `<RotaProtegida perfisPermitidos={['ADMIN']} />` em `src/app/router.tsx` e marque o item correspondente com `somenteAdmin: true` em `MENU` (`src/app/layout/AppLayout.tsx`). A autorização final continua sempre no backend.
 
 **Formulários**
 - React Hook Form + Zod (`zodResolver`). As regras do schema repetem as do `Request` do backend, com as mesmas mensagens.

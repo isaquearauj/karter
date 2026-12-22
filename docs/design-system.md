@@ -64,6 +64,8 @@ Ficam em `frontend/src/components/`. Use estes antes de criar qualquer coisa.
 
 | Bloco | Para quê |
 | --- | --- |
+| `MarcaKarter`, `IconeKarter` | Marca Karter (símbolo em laranja + nome em Sora), reutilizada na barra superior, na tela de login e na espera de sessão |
+| `CarregandoTela` | Tela cheia de espera enquanto `/auth/me` resolve (ou erro com "Tentar novamente") |
 | `PageHeader` | Título da tela, selo de contagem e ações (busca, filtros e botão principal) |
 | `SearchInput` | Campo de busca das listagens (use com `useValorAtrasado`). Largura fixa: o texto de ajuda precisa caber inteiro |
 | `Select` | Lista de seleção padrão. **Nunca use `<select>` do HTML.** Em formulário, dentro de um `Field` (passe o `id` do `FieldLabel`) |
@@ -77,7 +79,7 @@ Ficam em `frontend/src/components/`. Use estes antes de criar qualquer coisa.
 | `FormModal`, `FormModalBody`, `FormModalRow`, `FormModalFooter` | Modal de cadastro e edição |
 | `ConfirmDialog` | Confirmação de ação destrutiva |
 
-Base (shadcn/ui), em `frontend/src/components/ui/`: `Button`, `Input`, `Field`/`FieldLabel`/`FieldError`, `Skeleton`, `Dialog`, `AlertDialog`, `Select`, `Tooltip`, `Toaster`. Nas telas, prefira sempre os blocos acima aos componentes base.
+Base (shadcn/ui), em `frontend/src/components/ui/`: `Button`, `Input`, `Field`/`FieldLabel`/`FieldError`, `Skeleton`, `Dialog`, `AlertDialog`, `DropdownMenu`, `Select`, `Tooltip`, `Toaster`. Nas telas, prefira sempre os blocos acima aos componentes base.
 
 ### Botões
 
@@ -126,9 +128,18 @@ Base (shadcn/ui), em `frontend/src/components/ui/`: `Button`, `Input`, `Field`/`
 - Sempre pela lixeira vermelha (`BotaoExcluir`) + `ConfirmDialog`.
 - Título em forma de pergunta ("Excluir cliente?"); o texto diz o que será removido, com o nome em `<strong>`, e que não pode ser desfeito.
 
-### Menu
+### Menu e usuário na barra superior
 
-Itens da barra superior ficam em `MENU`, em `frontend/src/app/layout/AppLayout.tsx`. Um item por módulo, só texto.
+- Itens da barra superior ficam em `MENU`, em `frontend/src/app/layout/AppLayout.tsx`. Um item por módulo, só texto, filtrados pelo perfil (`somenteAdmin: true` oculta itens exclusivos de administradores).
+- À direita da barra escura fica o menu do usuário (`DropdownMenu`), exibindo o nome do usuário autenticado e as ações **Alterar senha** (abre `AlterarSenhaModal` sob demanda com `lazy()`) e **Sair**. A ação **Sair** usa cor neutra (vermelho fica reservado apenas a exclusão e erro).
+- Em telas estreitas, a marca e o menu do usuário permanecem alinhados na primeira linha da barra, enquanto os itens de navegação quebram abaixo com divisória sutil.
+
+### Tela de login
+
+- Rota pública `/login`, renderizada **fora** do `AppLayout`.
+- Composição em duas colunas no desktop (`min-h-svh`): painel lateral escuro (`bg-header text-header-foreground`) com `MarcaKarter`, acento em `bg-header-accent` e destaques curtos do sistema; à direita, sobre `bg-background`, um cartão `bg-card border rounded-xl` centralizado com o formulário (`E-mail`, `Senha` com alternância de visibilidade e botão principal `Entrar`).
+- Em celular, o painel lateral é substituído por uma faixa superior escura compacta com `MarcaKarter`, mantendo o cartão centralizado abaixo.
+- Avisos de sessão expirada aparecem em destaque suave (`bg-accent text-accent-foreground`); erros de credenciais ou bloqueio temporário aparecem em alerta `text-destructive` sobre `bg-destructive/10`. Toda a tela usa exclusivamente os tokens de `index.css`.
 
 ## Textos
 
