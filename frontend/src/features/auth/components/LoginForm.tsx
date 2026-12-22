@@ -84,6 +84,44 @@ export function LoginForm({ onSubmit, modoDemo = false }: Props) {
 
   return (
     <>
+      {modoDemo && (
+        <>
+          <section
+            aria-label="Ambiente de demonstração"
+            className="rounded-lg border bg-muted p-4"
+          >
+            <p className="text-sm font-semibold text-foreground">Ambiente de demonstração</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Entre em um clique ou use a senha{' '}
+              <code className="font-mono font-medium text-foreground">{SENHA_DEMO}</code>. Os dados são restaurados
+              diariamente.
+            </p>
+
+            <div className="mt-3 flex flex-col gap-2">
+              {CONTAS_DEMO.map(({ perfil, email }) => (
+                <Button
+                  key={email}
+                  type="button"
+                  variant="outline"
+                  disabled={isSubmitting}
+                  className="w-full justify-between px-3.5"
+                  onClick={() => entrarComoDemo(email)}
+                >
+                  <span>{perfil}</span>
+                  <span className="truncate text-xs font-normal text-muted-foreground">{email}</span>
+                </Button>
+              ))}
+            </div>
+          </section>
+
+          <div className="my-6 flex items-center gap-3" aria-hidden="true">
+            <span className="h-px flex-1 bg-border" />
+            <span className="text-xs text-muted-foreground">ou entre com e-mail e senha</span>
+            <span className="h-px flex-1 bg-border" />
+          </div>
+        </>
+      )}
+
       <form onSubmit={enviar} noValidate className="flex flex-col gap-5">
         <Field data-invalid={!!errors.email}>
           <FieldLabel htmlFor="email">E-mail</FieldLabel>
@@ -91,7 +129,7 @@ export function LoginForm({ onSubmit, modoDemo = false }: Props) {
             id="email"
             type="email"
             autoComplete="username"
-            autoFocus
+            autoFocus={!modoDemo}
             placeholder="nome@karter.dev"
             aria-invalid={!!errors.email}
             {...register('email')}
@@ -129,35 +167,6 @@ export function LoginForm({ onSubmit, modoDemo = false }: Props) {
           </p>
         )}
       </form>
-
-      {modoDemo && (
-        <section
-          aria-label="Ambiente de demonstração"
-          className="mt-6 rounded-lg border bg-muted p-4"
-        >
-          <p className="text-sm font-semibold text-foreground">Ambiente de demonstração</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Os dados são restaurados diariamente. Senha:{' '}
-            <code className="font-mono font-medium text-foreground">{SENHA_DEMO}</code>
-          </p>
-
-          <div className="mt-3 flex flex-col gap-2">
-            {CONTAS_DEMO.map(({ perfil, email }) => (
-              <Button
-                key={email}
-                type="button"
-                variant="outline"
-                disabled={isSubmitting}
-                className="w-full justify-between px-3.5"
-                onClick={() => entrarComoDemo(email)}
-              >
-                <span>{perfil}</span>
-                <span className="truncate text-xs font-normal text-muted-foreground">{email}</span>
-              </Button>
-            ))}
-          </div>
-        </section>
-      )}
     </>
   )
 }
