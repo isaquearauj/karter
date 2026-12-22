@@ -3,7 +3,10 @@ package br.com.carrental.usuario;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -23,12 +26,24 @@ import br.com.carrental.usuario.dto.UsuarioResponse;
 @Transactional(readOnly = true)
 public class UsuarioService implements VerificadorSessaoUsuario {
 
+    private static final Set<String> CONTAS_DEMO_PADRAO = Set.of("admin@karter.dev", "funcionario@karter.dev");
+
     private final UsuarioRepository repository;
     private final PasswordEncoder passwordEncoder;
+    private final boolean protegerContasDemo;
 
     public UsuarioService(UsuarioRepository repository, PasswordEncoder passwordEncoder) {
+        this(repository, passwordEncoder, false);
+    }
+
+    @Autowired
+    public UsuarioService(
+            UsuarioRepository repository,
+            PasswordEncoder passwordEncoder,
+            @Value("${app.demo.proteger-contas-padrao:false}") boolean protegerContasDemo) {
         this.repository = repository;
         this.passwordEncoder = passwordEncoder;
+        this.protegerContasDemo = protegerContasDemo;
     }
 
     @Transactional
@@ -61,6 +76,7 @@ public class UsuarioService implements VerificadorSessaoUsuario {
     @Transactional
     public UsuarioResponse atualizar(Long id, UsuarioAtualizacaoRequest request, Long usuarioAutenticadoId) {
         Usuario usuario = obter(id);
+        garantirContaNaoProtegidaNaDemo(usuario);
         boolean novoAtivo = Boolean.TRUE.equals(request.ativo());
 
         if (Objects.equals(usuario.getId(), usuarioAutenticadoId)
@@ -87,6 +103,7 @@ public class UsuarioService implements VerificadorSessaoUsuario {
     @Transactional
     public void redefinirSenha(Long id, RedefinirSenhaRequest request) {
         Usuario usuario = obter(id);
+        garantirContaNaoProtegidaNaDemo(usuario);
         usuario.alterarSenha(passwordEncoder.encode(request.novaSenha()));
         repository.saveAndFlush(usuario);
     }
@@ -94,6 +111,7 @@ public class UsuarioService implements VerificadorSessaoUsuario {
     @Transactional
     public Usuario alterarPropriaSenha(Long id, String senhaAtual, String novaSenha) {
         Usuario usuario = obter(id);
+        garantirContaNaoProtegidaNaDemo(usuario);
         if (!passwordEncoder.matches(senhaAtual, usuario.getSenhaHash())) {
             throw new CampoInvalidoException("senhaAtual", "Senha atual incorreta.");
         }
@@ -138,6 +156,12 @@ public class UsuarioService implements VerificadorSessaoUsuario {
 
     public static String normalizarEmail(String email) {
         return email.trim().toLowerCase(Locale.ROOT);
+    }
+
+    private void garantirContaNaoProtegidaNaDemo(Usuario usuario) {
+        if (protegerContasDemo && CONTAS_DEMO_PADRAO.contains(usuario.getEmail())) {
+            throw new ConflitoException("As contas padrão do ambiente de demonstração não podem ser alteradas.");
+        }
     }
 
     private static ConflitoException emailDuplicado() {

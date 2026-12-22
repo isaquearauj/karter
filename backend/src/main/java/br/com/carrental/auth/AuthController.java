@@ -116,6 +116,7 @@ public class AuthController {
             httpRequest.changeSessionId();
         }
         salvarAutenticacaoNaSessao(atualizado, httpRequest, httpResponse);
+        csrfTokenRepository.saveToken(csrfTokenRepository.generateToken(httpRequest), httpRequest, httpResponse);
     }
 
     private void salvarAutenticacaoNaSessao(

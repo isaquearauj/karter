@@ -1,6 +1,7 @@
 package br.com.carrental.dev;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.List;
 import java.util.Map;
@@ -20,9 +21,14 @@ import br.com.carrental.cliente.ClienteRepository;
 import br.com.carrental.financeiro.LancamentoRepository;
 import br.com.carrental.locacao.LocacaoRepository;
 import br.com.carrental.locacao.StatusLocacao;
+import br.com.carrental.shared.exception.ConflitoException;
 import br.com.carrental.usuario.PerfilUsuario;
 import br.com.carrental.usuario.Usuario;
 import br.com.carrental.usuario.UsuarioRepository;
+import br.com.carrental.usuario.UsuarioService;
+import br.com.carrental.usuario.dto.RedefinirSenhaRequest;
+import br.com.carrental.usuario.dto.UsuarioAtualizacaoRequest;
+import br.com.carrental.usuario.dto.UsuarioRequest;
 import br.com.carrental.veiculo.SituacaoVeiculo;
 import br.com.carrental.veiculo.VeiculoRepository;
 
@@ -55,6 +61,9 @@ class RestauradorDemoIntegrationTest {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private UsuarioService usuarioService;
+
     @Test
     void restaurarRecompoeEstadoInicialAposAlteracoesEDelecoes() {
         long totalLocacoesInicial = locacaoRepository.count();
@@ -78,9 +87,14 @@ class RestauradorDemoIntegrationTest {
         usuarioRepository.save(admin);
 
         for (int i = 0; i < 5; i++) {
+            controleTentativasLogin.registrarFalha("visitante@exemplo.com");
+        }
+        assertThat(controleTentativasLogin.estaBloqueado("visitante@exemplo.com")).isTrue();
+        // Contas padrão da demo não ficam travadas para outros visitantes.
+        for (int i = 0; i < 5; i++) {
             controleTentativasLogin.registrarFalha("admin@karter.dev");
         }
-        assertThat(controleTentativasLogin.estaBloqueado("admin@karter.dev")).isTrue();
+        assertThat(controleTentativasLogin.estaBloqueado("admin@karter.dev")).isFalse();
 
         restauradorDemo.restaurar();
 
@@ -120,6 +134,36 @@ class RestauradorDemoIntegrationTest {
         assertThat(locacaoRepository.countByStatus(StatusLocacao.CANCELADA)).isEqualTo(2);
 
         assertThat(lancamentoRepository.count()).isEqualTo(totalLancamentosInicial);
-        assertThat(controleTentativasLogin.estaBloqueado("admin@karter.dev")).isFalse();
+        assertThat(controleTentativasLogin.estaBloqueado("visitante@exemplo.com")).isFalse();
+    }
+
+    @Test
+    void perfilDemoProtegeContasPadraoELiberaAlteracaoParaNovosUsuarios() {
+        Usuario admin = usuarioRepository.findByEmail("admin@karter.dev").orElseThrow();
+        Usuario funcionario = usuarioRepository.findByEmail("funcionario@karter.dev").orElseThrow();
+
+        assertThatThrownBy(() -> usuarioService.alterarPropriaSenha(admin.getId(), "karter123", "novaSenha123"))
+                .isInstanceOf(ConflitoException.class)
+                .hasMessage("As contas padrão do ambiente de demonstração não podem ser alteradas.");
+
+        assertThatThrownBy(() -> usuarioService.redefinirSenha(
+                funcionario.getId(), new RedefinirSenhaRequest("novaSenha123")))
+                .isInstanceOf(ConflitoException.class);
+
+        assertThatThrownBy(() -> usuarioService.atualizar(
+                funcionario.getId(),
+                new UsuarioAtualizacaoRequest("Outro Nome", funcionario.getEmail(), PerfilUsuario.FUNCIONARIO, false),
+                admin.getId()))
+                .isInstanceOf(ConflitoException.class);
+
+        // Um usuário novo criado durante a demonstração pode alterar a própria senha normalmente.
+        var criado = usuarioService.criar(
+                new UsuarioRequest("Visitante Teste", "visitante@karter.dev", PerfilUsuario.FUNCIONARIO, "senhaInicial1"));
+        usuarioService.alterarPropriaSenha(criado.id(), "senhaInicial1", "senhaAlterada2");
+
+        Usuario atualizado = usuarioRepository.findById(criado.id()).orElseThrow();
+        assertThat(passwordEncoder.matches("senhaAlterada2", atualizado.getSenhaHash())).isTrue();
+
+        restauradorDemo.restaurar();
     }
 }

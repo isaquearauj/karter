@@ -1,0 +1,5 @@
+app:
+  demo:
+    # Impede que visitantes alterem a senha, desativem ou rebaixem as contas padrão da demo
+    # (admin@karter.dev e funcionario@karter.dev), preservando o acesso de outros visitantes.
+    proteger-contas-padrao: true

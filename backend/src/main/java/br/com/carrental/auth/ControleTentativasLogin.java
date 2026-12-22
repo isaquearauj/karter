@@ -5,8 +5,10 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import br.com.carrental.usuario.UsuarioService;
@@ -23,20 +25,33 @@ public class ControleTentativasLogin {
     static final int MAX_FALHAS = 5;
     static final Duration DURACAO_BLOQUEIO = Duration.ofMinutes(15);
     static final int LIMITE_ENTRADAS_PADRAO = 10_000;
+    private static final Set<String> CONTAS_DEMO_ISENTAS = Set.of("admin@karter.dev", "funcionario@karter.dev");
 
     private record EstadoTentativas(int falhas, Instant bloqueadoAte, Instant ultimaTentativa) {
     }
 
     private final Clock clock;
+    private final boolean isentarContasDemo;
     private final LinkedHashMap<String, EstadoTentativas> registros;
 
-    @Autowired
     public ControleTentativasLogin(Clock clock) {
-        this(clock, LIMITE_ENTRADAS_PADRAO);
+        this(clock, LIMITE_ENTRADAS_PADRAO, false);
     }
 
     ControleTentativasLogin(Clock clock, int limiteEntradas) {
+        this(clock, limiteEntradas, false);
+    }
+
+    @Autowired
+    public ControleTentativasLogin(
+            Clock clock,
+            @Value("${app.demo.proteger-contas-padrao:false}") boolean isentarContasDemo) {
+        this(clock, LIMITE_ENTRADAS_PADRAO, isentarContasDemo);
+    }
+
+    ControleTentativasLogin(Clock clock, int limiteEntradas, boolean isentarContasDemo) {
         this.clock = clock;
+        this.isentarContasDemo = isentarContasDemo;
         this.registros = new LinkedHashMap<>(16, 0.75f, true) {
             @Override
             protected boolean removeEldestEntry(Map.Entry<String, EstadoTentativas> eldest) {
@@ -47,6 +62,9 @@ public class ControleTentativasLogin {
 
     public synchronized boolean estaBloqueado(String email) {
         String chave = UsuarioService.normalizarEmail(email);
+        if (isentarContasDemo && CONTAS_DEMO_ISENTAS.contains(chave)) {
+            return false;
+        }
         EstadoTentativas estado = registros.get(chave);
         if (estado == null || estado.bloqueadoAte() == null) {
             return false;
@@ -61,6 +79,9 @@ public class ControleTentativasLogin {
 
     public synchronized void registrarFalha(String email) {
         String chave = UsuarioService.normalizarEmail(email);
+        if (isentarContasDemo && CONTAS_DEMO_ISENTAS.contains(chave)) {
+            return;
+        }
         Instant agora = clock.instant();
         EstadoTentativas atual = registros.get(chave);
 

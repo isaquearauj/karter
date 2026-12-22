@@ -11,10 +11,10 @@ import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Optional;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
@@ -42,8 +42,12 @@ class UsuarioServiceTest {
     @Mock
     private PasswordEncoder passwordEncoder;
 
-    @InjectMocks
     private UsuarioService service;
+
+    @BeforeEach
+    void preparar() {
+        service = new UsuarioService(repository, passwordEncoder);
+    }
 
     private static Usuario usuarioComId(Long id, String nome, String email, PerfilUsuario perfil) {
         Usuario usuario = new Usuario(nome, email, "{bcrypt}hash-atual", perfil);
@@ -260,5 +264,29 @@ class UsuarioServiceTest {
 
         when(repository.findById(99L)).thenReturn(Optional.empty());
         assertThat(service.sessaoValida(99L, 0L)).isFalse();
+    }
+
+    @Test
+    void modoDemoBloqueiaAlteracoesNasContasPadraoELiberaOutrosUsuarios() {
+        UsuarioService servicoDemo = new UsuarioService(repository, passwordEncoder, true);
+        Usuario adminDemo = usuarioComId(1L, "Ana Admin", "admin@karter.dev", PerfilUsuario.ADMIN);
+        Usuario comum = usuarioComId(3L, "Carlos", "carlos@karter.dev", PerfilUsuario.FUNCIONARIO);
+        when(repository.findById(1L)).thenReturn(Optional.of(adminDemo));
+        when(repository.findById(3L)).thenReturn(Optional.of(comum));
+        when(passwordEncoder.matches("atual123", "{bcrypt}hash-atual")).thenReturn(true);
+        when(passwordEncoder.encode("nova1234")).thenReturn("{bcrypt}novo-hash");
+        when(repository.saveAndFlush(comum)).thenReturn(comum);
+
+        assertThatThrownBy(() -> servicoDemo.alterarPropriaSenha(1L, "atual123", "nova1234"))
+                .isInstanceOf(ConflitoException.class)
+                .hasMessage("As contas padrão do ambiente de demonstração não podem ser alteradas.");
+        assertThatThrownBy(() -> servicoDemo.redefinirSenha(1L, new RedefinirSenhaRequest("nova1234")))
+                .isInstanceOf(ConflitoException.class);
+        assertThatThrownBy(() -> servicoDemo.atualizar(
+                1L, new UsuarioAtualizacaoRequest("Ana", "admin@karter.dev", PerfilUsuario.ADMIN, true), 2L))
+                .isInstanceOf(ConflitoException.class);
+
+        Usuario atualizado = servicoDemo.alterarPropriaSenha(3L, "atual123", "nova1234");
+        assertThat(atualizado.getSenhaHash()).isEqualTo("{bcrypt}novo-hash");
     }
 }

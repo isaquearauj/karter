@@ -69,7 +69,7 @@ O proxy definido em `frontend/vercel.json` encaminha `/api/:path*` para a API no
 ### Passo 1 — Banco PostgreSQL no Neon
 
 1. Crie uma conta e um novo projeto em [neon.tech](https://neon.tech) (plano gratuito).
-2. No painel do projeto, abra **Connection Details** e anote o host, o nome do banco, o usuário e a senha.
+2. No painel do projeto, abra **Connection Details**, **desmarque "Connection pooling"** (use o endpoint **Direct**, sem `-pooler`, para que o Flyway e o Hibernate funcionem sem conflito de advisory locks/prepared statements) e anote o host, o nome do banco, o usuário e a senha.
 3. Monte as três variáveis que a API espera:
    - `DB_URL`: converta a string do Neon para o formato **JDBC**, sem usuário e senha na URL:
      ```text
@@ -110,4 +110,4 @@ O repositório já traz o Blueprint `render.yaml` na raiz, pré-configurado com:
 
 - **Cold start do Render (plano gratuito):** após cerca de 15 minutos sem requisições, a instância da API hiberna. A primeira requisição depois disso leva aproximadamente **50 segundos** enquanto o container acorda; as chamadas seguintes voltam ao tempo normal.
 - **Reset automático diário:** quando a API roda com o perfil `demo`, os dados do banco são restaurados para o estado inicial fictício todos os dias às **03:00 (horário de Brasília / BRT)**.
-- **Credenciais da demonstração:** `admin@karter.dev` (administrador) e `funcionario@karter.dev` (funcionário), ambos com senha `karter123`. Com `VITE_DEMO_MODE=true`, a tela de login exibe botões para testar esses perfis diretamente.
+- **Credenciais da demonstração:** `admin@karter.dev` (administrador) e `funcionario@karter.dev` (funcionário), ambos com senha `karter123`. Com `VITE_DEMO_MODE=true`, a tela de login exibe botões para testar esses perfis diretamente. No perfil `demo`, essas duas contas padrão ficam protegidas contra alteração de senha, edição ou desativação (`409 Conflict`), enquanto novos usuários cadastrados durante os testes podem ser editados e alterar a própria senha normalmente.

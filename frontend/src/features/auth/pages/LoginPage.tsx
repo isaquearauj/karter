@@ -36,7 +36,7 @@ function extrairAvisoSessao(state: unknown): string | null {
 }
 
 export function LoginPage({ modoDemo = import.meta.env.VITE_DEMO_MODE === 'true' }: Props = {}) {
-  const { data: usuario, isPending } = useSessao()
+  const { data: usuario, isPending, error, refetch } = useSessao()
   const login = useLogin()
   const navigate = useNavigate()
   const location = useLocation()
@@ -49,20 +49,26 @@ export function LoginPage({ modoDemo = import.meta.env.VITE_DEMO_MODE === 'true'
     return <CarregandoTela />
   }
 
+  if (error) {
+    return <CarregandoTela erro={error} aoTentarNovamente={() => void refetch()} />
+  }
+
   if (usuario) {
     return <Navigate to={destinoVoltar ?? rotaInicialPorPerfil(usuario.perfil)} replace />
   }
 
   return (
-    <div className="flex min-h-svh flex-col bg-background lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+    <div className="flex min-h-svh flex-col bg-background lg:grid lg:grid-cols-2">
       <header className="flex items-center bg-header px-5 py-4 text-header-foreground lg:hidden">
         <MarcaKarter />
       </header>
 
-      <aside className="hidden flex-col justify-between bg-header px-12 py-12 text-header-foreground lg:flex xl:px-16">
-        <MarcaKarter tamanho="lg" />
+      <aside className="relative hidden flex-col bg-header px-12 py-12 text-header-foreground lg:flex xl:px-16">
+        <div className="lg:absolute lg:top-10 lg:left-12 xl:left-16">
+          <MarcaKarter tamanho="lg" />
+        </div>
 
-        <div className="my-auto max-w-md py-12">
+        <div className="m-auto w-full max-w-md py-12">
           <div className="mb-6 h-1 w-12 rounded-full bg-header-accent" aria-hidden="true" />
           <h2 className="font-heading text-[2rem] leading-[1.15] font-bold tracking-[-0.03em]">
             Gestão completa da sua locadora em um só lugar
@@ -85,8 +91,6 @@ export function LoginPage({ modoDemo = import.meta.env.VITE_DEMO_MODE === 'true'
             ))}
           </ul>
         </div>
-
-        <p className="text-xs text-header-muted">Uso interno da equipe Karter</p>
       </aside>
 
       <main className="flex flex-1 items-center justify-center px-5 py-10 sm:px-10">
