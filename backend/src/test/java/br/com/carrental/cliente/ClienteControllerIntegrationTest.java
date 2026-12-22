@@ -1,5 +1,6 @@
 package br.com.carrental.cliente;
 
+import static br.com.carrental.TestSecurity.csrfCookie;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -17,6 +18,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 import br.com.carrental.TestcontainersConfiguration;
@@ -25,6 +27,7 @@ import br.com.carrental.TestcontainersConfiguration;
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
+@WithMockUser(roles = "ADMIN")
 class ClienteControllerIntegrationTest {
 
     private static final String MARIA = """
@@ -47,13 +50,13 @@ class ClienteControllerIntegrationTest {
     }
 
     private void cadastrar(String json) throws Exception {
-        mvc.perform(post("/api/v1/clientes").contentType(MediaType.APPLICATION_JSON).content(json))
+        mvc.perform(post("/api/v1/clientes").with(csrfCookie()).contentType(MediaType.APPLICATION_JSON).content(json))
                 .andExpect(status().isCreated());
     }
 
     @Test
     void cadastraEConsultaCliente() throws Exception {
-        mvc.perform(post("/api/v1/clientes").contentType(MediaType.APPLICATION_JSON).content(MARIA))
+        mvc.perform(post("/api/v1/clientes").with(csrfCookie()).contentType(MediaType.APPLICATION_JSON).content(MARIA))
                 .andExpect(status().isCreated())
                 .andExpect(header().exists("Location"))
                 .andExpect(jsonPath("$.id").isNumber())
@@ -70,7 +73,7 @@ class ClienteControllerIntegrationTest {
     void bloqueiaCpfDuplicado() throws Exception {
         cadastrar(MARIA);
 
-        mvc.perform(post("/api/v1/clientes").contentType(MediaType.APPLICATION_JSON).content(MARIA))
+        mvc.perform(post("/api/v1/clientes").with(csrfCookie()).contentType(MediaType.APPLICATION_JSON).content(MARIA))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.detail").value("Já existe um cliente cadastrado com este CPF."));
     }
@@ -81,7 +84,7 @@ class ClienteControllerIntegrationTest {
                 {"nome": "", "cpf": "123.456.789-00", "email": "nao-e-email", "telefone": "123"}
                 """;
 
-        mvc.perform(post("/api/v1/clientes").contentType(MediaType.APPLICATION_JSON).content(invalido))
+        mvc.perform(post("/api/v1/clientes").with(csrfCookie()).contentType(MediaType.APPLICATION_JSON).content(invalido))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.erros", hasSize(4)));
     }
@@ -112,16 +115,16 @@ class ClienteControllerIntegrationTest {
         Long idMaria = repository.findByCpfStartingWith("529", Pageable.unpaged())
                 .getContent().getFirst().getId();
 
-        mvc.perform(put("/api/v1/clientes/{id}", idMaria).contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(put("/api/v1/clientes/{id}", idMaria).with(csrfCookie()).contentType(MediaType.APPLICATION_JSON)
                         .content(MARIA.replace("Maria da Silva", "Maria Oliveira")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nome").value("Maria Oliveira"));
 
-        mvc.perform(put("/api/v1/clientes/{id}", idMaria).contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(put("/api/v1/clientes/{id}", idMaria).with(csrfCookie()).contentType(MediaType.APPLICATION_JSON)
                         .content(JOAO))
                 .andExpect(status().isConflict());
 
-        mvc.perform(delete("/api/v1/clientes/{id}", idMaria)).andExpect(status().isNoContent());
+        mvc.perform(delete("/api/v1/clientes/{id}", idMaria).with(csrfCookie())).andExpect(status().isNoContent());
         mvc.perform(get("/api/v1/clientes/{id}", idMaria)).andExpect(status().isNotFound());
     }
 }

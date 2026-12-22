@@ -1,5 +1,6 @@
 package br.com.carrental.locacao;
 
+import static br.com.carrental.TestSecurity.csrfCookie;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -20,6 +21,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 import br.com.carrental.TestcontainersConfiguration;
@@ -38,6 +40,7 @@ import br.com.carrental.veiculo.VeiculoRepository;
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
+@WithMockUser(roles = "ADMIN")
 class LocacaoControllerIntegrationTest {
 
     @Autowired
@@ -85,7 +88,7 @@ class LocacaoControllerIntegrationTest {
                 {"clienteId": %d, "veiculoId": %d, "dataRetirada": "%s", "dataPrevistaDevolucao": "%s"}
                 """.formatted(cliente.getId(), veiculoDisponivel.getId(), retirada, devolucao);
 
-        mvc.perform(post("/api/v1/locacoes").contentType(MediaType.APPLICATION_JSON).content(body))
+        mvc.perform(post("/api/v1/locacoes").with(csrfCookie()).contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isCreated())
                 .andExpect(header().exists("Location"))
                 .andExpect(jsonPath("$.id").isNumber())
@@ -117,7 +120,7 @@ class LocacaoControllerIntegrationTest {
                 {"clienteId": %d, "veiculoId": %d, "dataRetirada": "%s", "dataPrevistaDevolucao": "%s"}
                 """.formatted(cliente.getId(), veiculoDisponivel.getId(), retirada, devolucao);
 
-        mvc.perform(post("/api/v1/locacoes").contentType(MediaType.APPLICATION_JSON).content(body))
+        mvc.perform(post("/api/v1/locacoes").with(csrfCookie()).contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.detail").value("Veículo não está disponível para locação."));
     }
@@ -130,14 +133,14 @@ class LocacaoControllerIntegrationTest {
                 {"clienteId": %d, "veiculoId": %d, "dataRetirada": "%s", "dataPrevistaDevolucao": "%s"}
                 """.formatted(cliente.getId(), veiculoDisponivel.getId(), retirada, devolucao);
 
-        mvc.perform(post("/api/v1/locacoes").contentType(MediaType.APPLICATION_JSON).content(body))
+        mvc.perform(post("/api/v1/locacoes").with(csrfCookie()).contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.detail").value("A data prevista de devolução não pode ser anterior à data de retirada."));
     }
 
     @Test
     void rejeitaCamposObrigatoriosAusentes() throws Exception {
-        mvc.perform(post("/api/v1/locacoes").contentType(MediaType.APPLICATION_JSON).content("{}"))
+        mvc.perform(post("/api/v1/locacoes").with(csrfCookie()).contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.erros", hasSize(4)));
     }
@@ -150,7 +153,7 @@ class LocacaoControllerIntegrationTest {
                 {"clienteId": 99999, "veiculoId": %d, "dataRetirada": "%s", "dataPrevistaDevolucao": "%s"}
                 """.formatted(veiculoDisponivel.getId(), retirada, devolucao);
 
-        mvc.perform(post("/api/v1/locacoes").contentType(MediaType.APPLICATION_JSON).content(body))
+        mvc.perform(post("/api/v1/locacoes").with(csrfCookie()).contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isNotFound());
     }
 
@@ -301,6 +304,7 @@ class LocacaoControllerIntegrationTest {
                 """.formatted(devolucao);
 
         mvc.perform(patch("/api/v1/locacoes/{id}/devolucao", aberta.getId())
+                        .with(csrfCookie())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isOk())
@@ -338,6 +342,7 @@ class LocacaoControllerIntegrationTest {
                 """.formatted(devolucao);
 
         mvc.perform(patch("/api/v1/locacoes/{id}/devolucao", aberta.getId())
+                        .with(csrfCookie())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isOk())
@@ -357,6 +362,7 @@ class LocacaoControllerIntegrationTest {
 
         // 400 - situação ALUGADO não permitida na devolução
         mvc.perform(patch("/api/v1/locacoes/{id}/devolucao", aberta.getId())
+                        .with(csrfCookie())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"dataDevolucao": "%s", "situacaoVeiculo": "ALUGADO"}
@@ -365,6 +371,7 @@ class LocacaoControllerIntegrationTest {
 
         // 400 - data anterior à retirada
         mvc.perform(patch("/api/v1/locacoes/{id}/devolucao", aberta.getId())
+                        .with(csrfCookie())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"dataDevolucao": "%s", "situacaoVeiculo": "DISPONIVEL"}
@@ -373,6 +380,7 @@ class LocacaoControllerIntegrationTest {
 
         // 404 - locação inexistente
         mvc.perform(patch("/api/v1/locacoes/{id}/devolucao", 99999L)
+                        .with(csrfCookie())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"dataDevolucao": "%s", "situacaoVeiculo": "DISPONIVEL"}
@@ -384,6 +392,7 @@ class LocacaoControllerIntegrationTest {
         locacaoRepository.save(aberta);
 
         mvc.perform(patch("/api/v1/locacoes/{id}/devolucao", aberta.getId())
+                        .with(csrfCookie())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"dataDevolucao": "%s", "situacaoVeiculo": "DISPONIVEL"}

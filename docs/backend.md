@@ -36,8 +36,11 @@ Referência: pacote `br.com.carrental.cliente`.
 
 **Erros**
 - Para falhar, lance uma exceção de `shared/exception`:
+  - `DadosInvalidosException` / `CampoInvalidoException` → 400
+  - `NaoAutenticadoException` → 401
   - `RecursoNaoEncontradoException` → 404
   - `ConflitoException` → 409 (duplicidade ou estado inválido, ex.: veículo já alugado)
+  - `MuitasTentativasException` → 429 (bloqueio temporário por força bruta)
 - A mensagem da exceção é mostrada ao usuário: escreva em português, clara e sem detalhe técnico.
 - O `GlobalExceptionHandler` é o único lugar que transforma exceção em resposta HTTP. Não use `try/catch` para montar resposta de erro e não retorne `null` para indicar "não encontrado".
 - Precisa de um novo tipo de erro? Crie uma subclasse de `ApiException`.

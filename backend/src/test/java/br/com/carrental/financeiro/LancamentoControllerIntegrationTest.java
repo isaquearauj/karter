@@ -1,5 +1,6 @@
 package br.com.carrental.financeiro;
 
+import static br.com.carrental.TestSecurity.csrfCookie;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -20,6 +21,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 import br.com.carrental.TestcontainersConfiguration;
@@ -37,6 +39,7 @@ import br.com.carrental.veiculo.VeiculoRepository;
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
+@WithMockUser(roles = "ADMIN")
 class LancamentoControllerIntegrationTest {
 
     @Autowired
@@ -75,7 +78,7 @@ class LancamentoControllerIntegrationTest {
                 }
                 """;
 
-        mvc.perform(post("/api/v1/lancamentos").contentType(MediaType.APPLICATION_JSON).content(body))
+        mvc.perform(post("/api/v1/lancamentos").with(csrfCookie()).contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isCreated())
                 .andExpect(header().exists("Location"))
                 .andExpect(jsonPath("$.id").isNumber())
@@ -130,7 +133,7 @@ class LancamentoControllerIntegrationTest {
 
     @Test
     void rejeitaLancamentoComCategoriaIncompativelOuCamposInvalidos() throws Exception {
-        mvc.perform(post("/api/v1/lancamentos").contentType(MediaType.APPLICATION_JSON).content("{}"))
+        mvc.perform(post("/api/v1/lancamentos").with(csrfCookie()).contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.erros", hasSize(5)));
 
@@ -143,7 +146,7 @@ class LancamentoControllerIntegrationTest {
                   "data": "2026-11-25"
                 }
                 """;
-        mvc.perform(post("/api/v1/lancamentos").contentType(MediaType.APPLICATION_JSON).content(incompativel))
+        mvc.perform(post("/api/v1/lancamentos").with(csrfCookie()).contentType(MediaType.APPLICATION_JSON).content(incompativel))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.detail").value("A categoria selecionada não corresponde ao tipo do lançamento."));
     }
@@ -167,7 +170,7 @@ class LancamentoControllerIntegrationTest {
                 TipoLancamento.DESPESA, CategoriaLancamento.LIMPEZA, "Lavagem",
                 new BigDecimal("80.00"), LocalDate.of(2026, 11, 20)));
 
-        mvc.perform(delete("/api/v1/lancamentos/{id}", manual.getId()))
+        mvc.perform(delete("/api/v1/lancamentos/{id}", manual.getId()).with(csrfCookie()))
                 .andExpect(status().isNoContent());
         assertThat(lancamentoRepository.existsById(manual.getId())).isFalse();
 
@@ -184,13 +187,13 @@ class LancamentoControllerIntegrationTest {
                 TipoLancamento.RECEITA, CategoriaLancamento.LOCACAO, "Locação #" + locacao.getId(),
                 new BigDecimal("240.00"), LocalDate.of(2026, 11, 12), locacao));
 
-        mvc.perform(delete("/api/v1/lancamentos/{id}", automatico.getId()))
+        mvc.perform(delete("/api/v1/lancamentos/{id}", automatico.getId()).with(csrfCookie()))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.detail")
                         .value("Lançamentos gerados automaticamente por locação não podem ser excluídos."));
         assertThat(lancamentoRepository.existsById(automatico.getId())).isTrue();
 
-        mvc.perform(delete("/api/v1/lancamentos/{id}", 99999L))
+        mvc.perform(delete("/api/v1/lancamentos/{id}", 99999L).with(csrfCookie()))
                 .andExpect(status().isNotFound());
     }
 }

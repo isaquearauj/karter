@@ -26,7 +26,7 @@ AGENTS.md             Regras para agentes de IA (CLAUDE.md é um link para ele)
 
 | Camada | Tecnologia |
 | --- | --- |
-| Backend | Java 21, Spring Boot 4 (Web MVC, Data JPA, Validation), Flyway, springdoc (Swagger) |
+| Backend | Java 21, Spring Boot 4 (Web MVC, Security, Data JPA, Validation, Actuator), Flyway, springdoc (Swagger) |
 | Banco | PostgreSQL 17 |
 | Frontend | React 19, TypeScript, Vite, Tailwind CSS, shadcn/ui, React Router, TanStack Query, React Hook Form, Zod |
 | Testes | JUnit 5, Mockito, Testcontainers, Vitest, Testing Library |
@@ -49,6 +49,7 @@ backend/src/main/java/br/com/carrental/
 ├── dev/                     dados fictícios, ativos só no perfil dev
 └── shared/                  código usado por mais de um módulo
     ├── exception/               exceções de negócio e tratamento global de erros
+    ├── security/                configuração de segurança, sessão, CSRF e handlers 401/403
     ├── web/                     paginação
     └── util/
 

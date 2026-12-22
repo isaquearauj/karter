@@ -36,10 +36,13 @@ cd frontend && pnpm test
 - Verifique o que foi salvo (`ArgumentCaptor`) e o que **não** foi chamado em caso de erro (`verify(repository, never())`).
 - Asserções com AssertJ (`assertThat`, `assertThatThrownBy`).
 
-**Integração** (modelo: `ClienteControllerIntegrationTest`)
+**Integração** (modelo: `ClienteControllerIntegrationTest` e `AuthControllerIntegrationTest`)
 - `@SpringBootTest` + `@AutoConfigureMockMvc` + `@Import(TestcontainersConfiguration.class)`: sobe um PostgreSQL real e descartável, com as migrations aplicadas.
-- Limpe as tabelas no `@BeforeEach`.
-- Confira status HTTP e corpo JSON, incluindo os erros (400, 404, 409).
+- Limpe as tabelas no `@BeforeEach` (e o `ControleTentativasLogin` quando testar login).
+- **Autenticação e CSRF nos testes:**
+  - Para testes de módulos de negócio (clientes, veículos, locações, financeiro, indicadores), anote a classe ou o método com `@WithMockUser(roles = "ADMIN")` (ou `roles = "FUNCIONARIO"`) e adicione `.with(TestSecurity.csrfCookie())` nas requisições `POST`, `PUT`, `PATCH` e `DELETE` (evite `SecurityMockMvcRequestPostProcessors.csrf()`, que substitui o `CookieCsrfTokenRepository` do contexto compartilhado por `HttpSessionCsrfTokenRepository`).
+  - Para testar autenticação, sessão, CSRF SPA, permissões reais ou invalidação de sessão (`AuthControllerIntegrationTest`, `UsuarioControllerIntegrationTest`), execute o fluxo real: obtenha o cookie `XSRF-TOKEN` via `GET /api/v1/auth/me`, autentique com `POST /api/v1/auth/login` enviando cookie + cabeçalho `X-XSRF-TOKEN` e reutilize a `MockHttpSession` retornada.
+- Confira status HTTP e corpo JSON, incluindo os erros (400, 401, 403, 404, 409, 429).
 - Não use banco em memória (H2): o comportamento difere do PostgreSQL.
 
 ## Frontend

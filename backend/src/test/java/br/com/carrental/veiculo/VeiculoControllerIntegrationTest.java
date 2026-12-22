@@ -1,5 +1,6 @@
 package br.com.carrental.veiculo;
 
+import static br.com.carrental.TestSecurity.csrfCookie;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -16,6 +17,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 import br.com.carrental.TestcontainersConfiguration;
@@ -24,6 +26,7 @@ import br.com.carrental.TestcontainersConfiguration;
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
+@WithMockUser(roles = "ADMIN")
 class VeiculoControllerIntegrationTest {
 
     private static final String PULSE_DISPONIVEL = """
@@ -68,13 +71,13 @@ class VeiculoControllerIntegrationTest {
     }
 
     private void cadastrar(String json) throws Exception {
-        mvc.perform(post("/api/v1/veiculos").contentType(MediaType.APPLICATION_JSON).content(json))
+        mvc.perform(post("/api/v1/veiculos").with(csrfCookie()).contentType(MediaType.APPLICATION_JSON).content(json))
                 .andExpect(status().isCreated());
     }
 
     @Test
     void cadastraEConsultaVeiculo() throws Exception {
-        mvc.perform(post("/api/v1/veiculos").contentType(MediaType.APPLICATION_JSON).content(PULSE_DISPONIVEL))
+        mvc.perform(post("/api/v1/veiculos").with(csrfCookie()).contentType(MediaType.APPLICATION_JSON).content(PULSE_DISPONIVEL))
                 .andExpect(status().isCreated())
                 .andExpect(header().exists("Location"))
                 .andExpect(jsonPath("$.id").isNumber())
@@ -160,14 +163,14 @@ class VeiculoControllerIntegrationTest {
     void bloqueiaPlacaDuplicadaERejeitaDadosInvalidos() throws Exception {
         cadastrar(PULSE_DISPONIVEL);
 
-        mvc.perform(post("/api/v1/veiculos").contentType(MediaType.APPLICATION_JSON).content(PULSE_DISPONIVEL))
+        mvc.perform(post("/api/v1/veiculos").with(csrfCookie()).contentType(MediaType.APPLICATION_JSON).content(PULSE_DISPONIVEL))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.detail").value("Já existe um veículo cadastrado com esta placa."));
 
         String invalido = """
                 {"placa": "123", "modelo": "", "categoria": null, "valorDiaria": -10, "situacao": null}
                 """;
-        mvc.perform(post("/api/v1/veiculos").contentType(MediaType.APPLICATION_JSON).content(invalido))
+        mvc.perform(post("/api/v1/veiculos").with(csrfCookie()).contentType(MediaType.APPLICATION_JSON).content(invalido))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.erros", hasSize(5)));
     }
@@ -177,12 +180,12 @@ class VeiculoControllerIntegrationTest {
         cadastrar(PULSE_DISPONIVEL);
         Long id = repository.findAll().getFirst().getId();
 
-        mvc.perform(put("/api/v1/veiculos/{id}", id).contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(put("/api/v1/veiculos/{id}", id).with(csrfCookie()).contentType(MediaType.APPLICATION_JSON)
                         .content(PULSE_DISPONIVEL.replace("DISPONIVEL", "ALUGADO")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.situacao").value("ALUGADO"));
 
-        mvc.perform(delete("/api/v1/veiculos/{id}", id)).andExpect(status().isNoContent());
+        mvc.perform(delete("/api/v1/veiculos/{id}", id).with(csrfCookie())).andExpect(status().isNoContent());
         mvc.perform(get("/api/v1/veiculos/{id}", id)).andExpect(status().isNotFound());
     }
 }

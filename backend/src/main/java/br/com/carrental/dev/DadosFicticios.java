@@ -12,6 +12,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import br.com.carrental.cliente.Cliente;
 import br.com.carrental.cliente.ClienteRepository;
@@ -22,6 +23,9 @@ import br.com.carrental.financeiro.TipoLancamento;
 import br.com.carrental.locacao.Locacao;
 import br.com.carrental.locacao.LocacaoRepository;
 import br.com.carrental.locacao.StatusLocacao;
+import br.com.carrental.usuario.PerfilUsuario;
+import br.com.carrental.usuario.Usuario;
+import br.com.carrental.usuario.UsuarioRepository;
 import br.com.carrental.veiculo.CategoriaVeiculo;
 import br.com.carrental.veiculo.SituacaoVeiculo;
 import br.com.carrental.veiculo.Veiculo;
@@ -56,6 +60,23 @@ public class DadosFicticios {
             new Veiculo("PLM3N45", "Volkswagen T-Cross 200 TSI", CategoriaVeiculo.SUV, new BigDecimal("259.90"), SituacaoVeiculo.DISPONIVEL),
             new Veiculo("OKN6J78", "Hyundai Creta Action 1.6", CategoriaVeiculo.SUV, new BigDecimal("239.90"), SituacaoVeiculo.EM_MANUTENCAO),
             new Veiculo("IJB9V01", "Fiat Strada Freedom 1.3", CategoriaVeiculo.UTILITARIO, new BigDecimal("219.90"), SituacaoVeiculo.DISPONIVEL));
+
+    @Bean
+    @Order(0)
+    ApplicationRunner popularUsuarios(UsuarioRepository repository, PasswordEncoder passwordEncoder) {
+        return args -> {
+            if (repository.count() > 0) {
+                return;
+            }
+            List<Usuario> usuarios = List.of(
+                    new Usuario("Ana Admin", "admin@karter.dev",
+                            passwordEncoder.encode("karter123"), PerfilUsuario.ADMIN),
+                    new Usuario("Fábio Funcionário", "funcionario@karter.dev",
+                            passwordEncoder.encode("karter123"), PerfilUsuario.FUNCIONARIO));
+            repository.saveAll(usuarios);
+            log.info("Perfil dev: {} usuários fictícios cadastrados.", usuarios.size());
+        };
+    }
 
     @Bean
     @Order(1)
