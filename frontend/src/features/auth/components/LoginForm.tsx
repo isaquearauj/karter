@@ -1,8 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { EyeIcon, EyeOffIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 
+import { PasswordInput } from '@/components/PasswordInput'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -29,7 +29,6 @@ interface Props {
 }
 
 export function LoginForm({ onSubmit, modoDemo = false }: Props) {
-  const [mostrarSenha, setMostrarSenha] = useState(false)
   const [demorando, setDemorando] = useState(false)
 
   const {
@@ -102,27 +101,12 @@ export function LoginForm({ onSubmit, modoDemo = false }: Props) {
 
         <Field data-invalid={!!errors.senha}>
           <FieldLabel htmlFor="senha">Senha</FieldLabel>
-          <div className="relative">
-            <Input
-              id="senha"
-              type={mostrarSenha ? 'text' : 'password'}
-              autoComplete="current-password"
-              className="pr-11"
-              aria-invalid={!!errors.senha}
-              {...register('senha')}
-            />
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              aria-label={mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'}
-              aria-pressed={mostrarSenha}
-              className="absolute top-1/2 right-1 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-              onClick={() => setMostrarSenha((atual) => !atual)}
-            >
-              {mostrarSenha ? <EyeOffIcon /> : <EyeIcon />}
-            </Button>
-          </div>
+          <PasswordInput
+            id="senha"
+            autoComplete="current-password"
+            aria-invalid={!!errors.senha}
+            {...register('senha')}
+          />
           <FieldError errors={[errors.senha]} />
         </Field>
 

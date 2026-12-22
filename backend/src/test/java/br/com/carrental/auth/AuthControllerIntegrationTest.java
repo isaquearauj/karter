@@ -337,6 +337,10 @@ class AuthControllerIntegrationTest {
                 .andExpect(jsonPath("$.status").value("UP"))
                 .andExpect(jsonPath("$.components").doesNotExist());
 
+        mvc.perform(get("/actuator/health/liveness"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"));
+
         mvc.perform(get("/v3/api-docs"))
                 .andExpect(status().isOk());
     }

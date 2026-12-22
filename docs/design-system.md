@@ -77,6 +77,7 @@ Ficam em `frontend/src/components/`. Use estes antes de criar qualquer coisa.
 | `Tooltip` | Dica ao passar o mouse ou focar. Obrigatória em todo botão só com ícone: `<Tooltip texto="Editar"><Button … /></Tooltip>` |
 | `Pagination` | Rodapé "Página X de Y" com Anterior/Próxima |
 | `FormModal`, `FormModalBody`, `FormModalRow`, `FormModalFooter` | Modal de cadastro e edição |
+| `PasswordInput` | Campo de senha padrão com botão acessível de mostrar/ocultar (`EyeIcon`/`EyeOffIcon`) |
 | `ConfirmDialog` | Confirmação de ação destrutiva |
 
 Base (shadcn/ui), em `frontend/src/components/ui/`: `Button`, `Input`, `Field`/`FieldLabel`/`FieldError`, `Skeleton`, `Dialog`, `AlertDialog`, `DropdownMenu`, `Select`, `Tooltip`, `Toaster`. Nas telas, prefira sempre os blocos acima aos componentes base.

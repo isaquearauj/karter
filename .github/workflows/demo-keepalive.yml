@@ -1,0 +1,49 @@
+name: Demo keepalive
+
+# Mantém a API da demo no Render acordada em horário comercial (seg–sáb, 08h–19h BRT)
+# pingando /actuator/health/liveness (que NÃO consulta o PostgreSQL, preservando a cota
+# gratuita de compute do Neon). A cada 3 dias (ou manualmente), valida também /actuator/health.
+#
+# Para ativar: crie a variável de repositório DEMO_API_URL em
+# Settings → Secrets and variables → Actions → Variables (ex.: https://karter-api.onrender.com).
+
+on:
+  schedule:
+    - cron: "*/14 11-22 * * 1-6"
+    - cron: "17 12 */3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-keepalive
+  cancel-in-progress: true
+
+jobs:
+  ping:
+    name: Manter demo ativa
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      DEMO_API_URL: ${{ vars.DEMO_API_URL }}
+    steps:
+      - name: Verificar configuração de DEMO_API_URL
+        if: env.DEMO_API_URL == ''
+        run: echo "DEMO_API_URL não configurada ainda — ignorando keepalive."
+
+      - name: Pingar liveness da API (sem acordar o Neon)
+        if: env.DEMO_API_URL != '' && github.event.schedule != '17 12 */3 * *' && github.event_name != 'workflow_dispatch'
+        run: |
+          url="${DEMO_API_URL%/}/actuator/health/liveness"
+          echo "GET $url"
+          curl --fail --silent --show-error --max-time 90 --retry 2 --retry-delay 5 "$url"
+          echo
+
+      - name: Validar saúde completa da API e banco (a cada 3 dias ou manual)
+        if: env.DEMO_API_URL != '' && (github.event.schedule == '17 12 */3 * *' || github.event_name == 'workflow_dispatch')
+        run: |
+          url="${DEMO_API_URL%/}/actuator/health"
+          echo "GET $url"
+          curl --fail --silent --show-error --max-time 90 --retry 2 --retry-delay 5 "$url"
+          echo

@@ -20,6 +20,17 @@ export const ROTULO_PERFIL: Record<PerfilUsuario, string> = {
   FUNCIONARIO: 'Funcionário',
 }
 
+const CONTAS_DEMO_PROTEGIDAS = new Set(['admin@karter.dev', 'funcionario@karter.dev'])
+
+/** Indica se o e-mail pertence a uma das contas padrão bloqueadas no modo demonstração. */
+export function isContaDemoProtegida(
+  email: string | null | undefined,
+  modoDemo = import.meta.env.VITE_DEMO_MODE === 'true',
+): boolean {
+  if (!modoDemo || !email) return false
+  return CONTAS_DEMO_PROTEGIDAS.has(email.trim().toLowerCase())
+}
+
 /** Rota padrão exibida logo após o login ou ao acessar `/`. */
 export function rotaInicialPorPerfil(perfil: PerfilUsuario): string {
   return perfil === 'ADMIN' ? '/painel' : '/locacoes'

@@ -1,11 +1,20 @@
 import { describe, expect, it } from 'vitest'
 
-import { rotaInicialPorPerfil, sanitizarDestinoVoltar } from './sessao'
+import { isContaDemoProtegida, rotaInicialPorPerfil, sanitizarDestinoVoltar } from './sessao'
 
 describe('rotaInicialPorPerfil', () => {
   it('direciona ADMIN para /painel e FUNCIONARIO para /locacoes', () => {
     expect(rotaInicialPorPerfil('ADMIN')).toBe('/painel')
     expect(rotaInicialPorPerfil('FUNCIONARIO')).toBe('/locacoes')
+  })
+})
+
+describe('isContaDemoProtegida', () => {
+  it('protege apenas as contas padrão quando o modo demo está ativo', () => {
+    expect(isContaDemoProtegida('admin@karter.dev', true)).toBe(true)
+    expect(isContaDemoProtegida('  FUNCIONARIO@KARTER.DEV ', true)).toBe(true)
+    expect(isContaDemoProtegida('outro@karter.dev', true)).toBe(false)
+    expect(isContaDemoProtegida('admin@karter.dev', false)).toBe(false)
   })
 })
 

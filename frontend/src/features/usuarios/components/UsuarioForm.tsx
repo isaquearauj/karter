@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm, type UseFormSetError } from 'react-hook-form'
 
 import { FormModalBody, FormModalFooter, FormModalRow } from '@/components/FormModal'
+import { PasswordInput } from '@/components/PasswordInput'
 import { Select, type OpcaoSelect } from '@/components/Select'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -130,13 +131,16 @@ function UsuarioCadastroForm({ rotuloEnviar, onSubmit, onCancel }: Omit<Cadastro
 
         <Field data-invalid={!!errors.senha}>
           <FieldLabel htmlFor="senha">Senha</FieldLabel>
-          <Input id="senha" type="password" autoComplete="new-password" aria-invalid={!!errors.senha} {...register('senha')} />
+          <PasswordInput id="senha" autoComplete="new-password" aria-invalid={!!errors.senha} {...register('senha')} />
           <FieldDescription>Mínimo de 8 caracteres.</FieldDescription>
           <FieldError errors={[errors.senha]} />
         </Field>
 
         {errors.root && (
-          <p role="alert" className="font-medium text-destructive">
+          <p
+            role="alert"
+            className="rounded-lg border border-destructive/25 bg-destructive/10 px-3.5 py-2.5 text-sm font-medium text-destructive"
+          >
             {errors.root.message}
           </p>
         )}
@@ -226,7 +230,10 @@ function UsuarioEdicaoForm({ valoresIniciais, rotuloEnviar, onSubmit, onCancel }
         </FormModalRow>
 
         {errors.root && (
-          <p role="alert" className="font-medium text-destructive">
+          <p
+            role="alert"
+            className="rounded-lg border border-destructive/25 bg-destructive/10 px-3.5 py-2.5 text-sm font-medium text-destructive"
+          >
             {errors.root.message}
           </p>
         )}
