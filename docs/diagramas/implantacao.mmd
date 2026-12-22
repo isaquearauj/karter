@@ -1,28 +1,24 @@
-flowchart LR
-    subgraph CLIENTE["Estação do Usuário"]
-        BROWSER["Navegador Web\n(SPA Karter)"]
-    end
-
-    subgraph HOST["Servidor / Máquina de Execução"]
+flowchart TB
+    subgraph PROD["Produção / Demonstração (Nuvem ou Docker Compose)"]
         direction LR
+        BROWSER_P["Navegador Web\n(SPA Karter)"]
+        EDGE["Vercel ou Nginx (nginx:1.27-alpine)\nBuild estático React + Proxy /api/*"]
+        API_P["Container API (JRE 21 — Render ou Docker)\nSpring Boot 4 + Spring Security\n+ Actuator (/actuator/health) + Swagger UI"]
+        DB_P[("PostgreSQL 17\nNeon (nuvem) ou Container postgres:17-alpine\n+ Flyway Migrations")]
 
-        subgraph NODE["Node.js 24 — Porta 5173"]
-            VITE["Vite Dev Server\nReact 19 + Proxy /api"]
-        end
-
-        subgraph JVM["JDK 21+ — Porta 8080"]
-            API["Spring Boot 4\nCarRentalApiApplication\n(Tomcat Embutido + Swagger UI)"]
-        end
-
-        subgraph DOCKER["Docker Engine — 127.0.0.1:5432"]
-            PG[("Container car-rental-postgres\nPostgreSQL 17 Alpine")]
-            VOL[("Volume postgres-data")]
-            PG --- VOL
-        end
-
-        VITE -- "HTTP /api/*" --> API
-        API -- "JDBC / TCP 5432\n(Flyway + Hibernate)" --> PG
+        BROWSER_P -- "HTTPS / HTTP\n(Mesma origem)" --> EDGE
+        EDGE -- "Proxy /api/*\ne /actuator/health" --> API_P
+        API_P -- "JDBC / TLS\n(Hibernate + Flyway)" --> DB_P
     end
 
-    BROWSER -- "HTTP :5173\n(Local ou Tailscale)" --> VITE
-    BROWSER -. "HTTP :8080/swagger-ui.html" .-> API
+    subgraph DEV["Desenvolvimento Local"]
+        direction LR
+        BROWSER_D["Navegador Web"]
+        VITE["Node.js 24 — :5173\nVite Dev Server + Proxy /api"]
+        API_D["JDK 21+ — :8080\nSpring Boot 4 (perfil dev)\n+ Swagger UI"]
+        DB_D[("Docker — 127.0.0.1:5432\nPostgreSQL 17 Alpine\n+ Volume postgres-data")]
+
+        BROWSER_D -- "HTTP :5173" --> VITE
+        VITE -- "HTTP /api/*" --> API_D
+        API_D -- "JDBC / TCP 5432" --> DB_D
+    end

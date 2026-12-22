@@ -1,6 +1,20 @@
 classDiagram
     direction LR
 
+    class Usuario {
+        -Long id
+        -String nome
+        -String email
+        -String senhaHash
+        -PerfilUsuario perfil
+        -boolean ativo
+        -long versaoSessao
+        -Instant criadoEm
+        -Instant atualizadoEm
+        +atualizar(nome, email, perfil, ativo) void
+        +alterarSenha(novaSenhaHash) void
+    }
+
     class Cliente {
         -Long id
         -String nome
@@ -52,6 +66,12 @@ classDiagram
         +isAutomatico() boolean
     }
 
+    class PerfilUsuario {
+        <<enumeration>>
+        ADMIN
+        FUNCIONARIO
+    }
+
     class CategoriaVeiculo {
         <<enumeration>>
         ECONOMICO
@@ -99,6 +119,7 @@ classDiagram
     Veiculo "1" --> "0..*" Locacao : alugado em
     Locacao "0..1" <-- "0..1" Lancamento : gera receita automatica
 
+    Usuario --> PerfilUsuario
     Veiculo --> CategoriaVeiculo
     Veiculo --> SituacaoVeiculo
     Locacao --> StatusLocacao

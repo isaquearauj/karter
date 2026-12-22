@@ -2,26 +2,38 @@ flowchart TB
     subgraph FE["Frontend — React 19 + TypeScript + Vite"]
         direction TB
         LAYOUT["AppLayout & Router"]
+        GUARD["RotaProtegida\n(Sessão + Perfil)"]
+        F_AUTH["features/auth\n(Login + Alterar Senha)"]
+        F_USR["features/usuarios\n(Gestão de Usuários — ADMIN)"]
         F_CLI["features/clientes"]
         F_VEI["features/veiculos\n(Cadastro + Disponibilidade)"]
         F_LOC["features/locacoes\n(Locações + Devolução)"]
-        F_FIN["features/financeiro"]
-        F_IND["features/indicadores\n(Painel)"]
-        HTTP["lib/http + TanStack Query"]
+        F_FIN["features/financeiro\n(ADMIN)"]
+        F_IND["features/indicadores\n(Painel — ADMIN)"]
+        SESSAO["lib/sessao\n(Estado da Sessão)"]
+        HTTP["lib/http + TanStack Query\n(Cookie HttpOnly + X-XSRF-TOKEN)"]
 
-        LAYOUT --> F_CLI & F_VEI & F_LOC & F_FIN & F_IND
-        F_CLI & F_VEI & F_LOC & F_FIN & F_IND --> HTTP
+        LAYOUT --> F_AUTH & GUARD
+        GUARD --> F_USR & F_CLI & F_VEI & F_LOC & F_FIN & F_IND
+        GUARD -.-> SESSAO
+        F_AUTH & F_USR & F_CLI & F_VEI & F_LOC & F_FIN & F_IND --> HTTP
+        F_AUTH & SESSAO --> HTTP
     end
 
     subgraph BE["Backend — Spring Boot 4 (br.com.carrental)"]
         direction TB
+        M_SEC["shared/security\n(Sessão HttpOnly, CSRF SPA,\nRBAC por Perfil, ValidacaoSessaoFilter)"]
+        M_AUTH["auth\n/api/v1/auth"]
+        M_USR["usuario\n/api/v1/usuarios"]
         M_CLI["cliente\n/api/v1/clientes"]
         M_VEI["veiculo\n/api/v1/veiculos"]
         M_LOC["locacao\n/api/v1/locacoes"]
         M_FIN["financeiro\n/api/v1/lancamentos"]
         M_IND["indicador\n/api/v1/indicadores"]
-        M_SHA["shared\n(exceções, paginação, validações)"]
+        M_SHA["shared\n(RFC 9457, paginação, validações)"]
 
+        M_SEC --> M_AUTH & M_USR & M_CLI & M_VEI & M_LOC & M_FIN & M_IND
+        M_AUTH --> M_USR
         M_LOC --> M_CLI
         M_LOC --> M_VEI
         M_LOC --> M_FIN
@@ -29,12 +41,12 @@ flowchart TB
         M_IND --> M_LOC
         M_IND --> M_FIN
 
-        M_CLI & M_VEI & M_LOC & M_FIN & M_IND -.-> M_SHA
+        M_AUTH & M_USR & M_CLI & M_VEI & M_LOC & M_FIN & M_IND -.-> M_SHA
     end
 
     subgraph DB["Persistência"]
         PG[("PostgreSQL 17\n+ Flyway Migrations")]
     end
 
-    HTTP -- "REST / JSON\n(Proxy Vite /api)" --> M_CLI & M_VEI & M_LOC & M_FIN & M_IND
-    M_CLI & M_VEI & M_LOC & M_FIN & M_IND -- "Spring Data JPA / JDBC" --> PG
+    HTTP -- "REST / JSON\n(Proxy /api)" --> M_SEC
+    M_USR & M_CLI & M_VEI & M_LOC & M_FIN & M_IND -- "Spring Data JPA / JDBC" --> PG
