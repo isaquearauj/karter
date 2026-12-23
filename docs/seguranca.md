@@ -29,7 +29,7 @@ A API protege todas as rotas sob `/api/**` com Spring Security (sessão stateful
 
 - Nenhuma senha real, token ou chave no código ou no Git. Configuração sensível vem de variável de ambiente.
 - Arquivos `.env` e `.env.local` nunca são versionados. Só o `.env.example`, sem valores reais.
-- As credenciais `car_rental/car_rental` do `docker-compose.yml` e do `application.yaml` existem só para o banco local. Qualquer outro ambiente define `DB_URL`, `DB_USER` e `DB_PASSWORD`.
+- As credenciais `karter/karter` do `docker-compose.yml` e do `application.yaml` existem só para o banco local. Qualquer outro ambiente define `DB_URL`, `DB_USER` e `DB_PASSWORD`.
 
 ## Entrada de dados
 

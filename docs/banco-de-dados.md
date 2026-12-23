@@ -49,5 +49,5 @@ Banco: PostgreSQL 17. Migrations: Flyway, em `backend/src/main/resources/db/migr
 
 ## Ambiente local
 
-`docker compose up -d` sobe o banco com usuário, senha e base `car_rental`, acessível só em `localhost:5432`.
+`docker compose up -d` sobe o banco com usuário, senha e base `karter`, acessível só em `localhost:5432`.
 Para recomeçar do zero: `docker compose down -v` (apaga os dados locais).

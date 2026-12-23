@@ -1,0 +1,35 @@
+package br.com.karter.usuario.dto;
+
+import br.com.karter.usuario.PerfilUsuario;
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+
+/** Dados de entrada para edição de um usuário existente. */
+public record UsuarioAtualizacaoRequest(
+
+        @Schema(example = "Carlos Souza")
+        @NotBlank(message = "Informe o nome.")
+        @Size(max = 120, message = "O nome deve ter no máximo 120 caracteres.")
+        String nome,
+
+        @Schema(example = "carlos@karter.dev")
+        @NotBlank(message = "Informe o e-mail.")
+        @Email(message = "E-mail inválido.")
+        @Size(max = 160, message = "O e-mail deve ter no máximo 160 caracteres.")
+        String email,
+
+        @Schema(example = "FUNCIONARIO")
+        @NotNull(message = "Informe o perfil.")
+        PerfilUsuario perfil,
+
+        @Schema(example = "true")
+        @NotNull(message = "Informe se o usuário está ativo.")
+        Boolean ativo) {
+
+    public UsuarioAtualizacaoRequest {
+        email = email != null ? email.trim() : null;
+    }
+}

@@ -23,8 +23,8 @@ Atenção:
 ## 2. Clonar
 
 ```bash
-git clone https://github.com/isaquearauj/car-rental-system.git
-cd car-rental-system
+git clone https://github.com/isaquearauj/karter.git
+cd karter
 ```
 
 ## 3. Banco de dados
@@ -33,9 +33,9 @@ cd car-rental-system
 docker compose up -d
 ```
 
-Verificação: `docker compose ps` deve mostrar `car-rental-postgres` com estado `healthy`.
+Verificação: `docker compose ps` deve mostrar `karter-postgres` com estado `healthy`.
 
-O banco fica em `localhost:5432`, com base, usuário e senha `car_rental` (apenas para desenvolvimento).
+O banco fica em `localhost:5432`, com base, usuário e senha `karter` (apenas para desenvolvimento).
 As tabelas são criadas automaticamente pela API ao iniciar (migrations do Flyway).
 
 ## 4. API (backend)
@@ -47,10 +47,10 @@ cd backend
 
 A primeira execução baixa as dependências e pode levar alguns minutos.
 
-Verificação: o terminal mostra `Started CarRentalApiApplication` e http://localhost:8080/swagger-ui.html abre a documentação da API.
+Verificação: o terminal mostra `Started KarterApiApplication` e http://localhost:8080/swagger-ui.html abre a documentação da API.
 
 Esse comando sobe a API no perfil `dev`, que cadastra **dados fictícios** em todos os módulos (clientes, veículos, locações e lançamentos financeiros) e dois usuários iniciais quando o banco está vazio: `admin@karter.dev` (administrador) e `funcionario@karter.dev` (funcionário), ambos com a senha `karter123`.
-Pelo IntelliJ, rode a classe `CarRentalApiApplication` e informe `dev` em *Active profiles* para ter o mesmo comportamento.
+Pelo IntelliJ, rode a classe `KarterApiApplication` e informe `dev` em *Active profiles* para ter o mesmo comportamento.
 
 ## 5. Interface (frontend)
 
@@ -84,8 +84,8 @@ Só são necessárias se o padrão não servir para a sua máquina.
 | Variável | Padrão | Para quê |
 | --- | --- | --- |
 | `DB_PORT` | `5432` | Porta do PostgreSQL local (vale também para o `docker compose`) |
-| `DB_URL` | `jdbc:postgresql://localhost:5432/car_rental` | Endereço completo do banco |
-| `DB_USER` / `DB_PASSWORD` | `car_rental` | Credenciais do banco |
+| `DB_URL` | `jdbc:postgresql://localhost:5432/karter` | Endereço completo do banco |
+| `DB_USER` / `DB_PASSWORD` | `karter` | Credenciais do banco |
 | `SERVER_PORT` | `8080` | Porta da API |
 | `COOKIE_SECURE` | `false` | Marca os cookies de sessão e CSRF como `Secure` (use `true` sob HTTPS) |
 | `SESSION_TIMEOUT` | `8h` | Tempo de inatividade até a sessão expirar |

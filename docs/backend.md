@@ -1,6 +1,6 @@
 # Padrões do backend
 
-Referência: pacote `br.com.carrental.cliente`.
+Referência: pacote `br.com.karter.cliente`.
 
 ## Responsabilidade de cada classe
 

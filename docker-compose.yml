@@ -1,15 +1,17 @@
 # Banco de dados de desenvolvimento. Uso: docker compose up -d
 # As credenciais abaixo são exclusivas do ambiente local e nunca devem ser reutilizadas.
+name: karter
+
 services:
   postgres:
     image: postgres:17-alpine
-    container_name: car-rental-postgres
+    container_name: karter-postgres
     # Não volta sozinho depois de "docker compose stop"/"down", nem após reboot.
     restart: unless-stopped
     environment:
-      POSTGRES_DB: car_rental
-      POSTGRES_USER: car_rental
-      POSTGRES_PASSWORD: car_rental
+      POSTGRES_DB: karter
+      POSTGRES_USER: karter
+      POSTGRES_PASSWORD: karter
     ports:
       # Somente na própria máquina: o banco não fica exposto na rede.
       # Se a porta 5432 já estiver em uso, defina DB_PORT (veja docs/configuracao.md).
@@ -17,7 +19,7 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U car_rental -d car_rental"]
+      test: ["CMD-SHELL", "pg_isready -U karter -d karter"]
       interval: 5s
       timeout: 3s
       retries: 10

@@ -35,7 +35,7 @@ frontend/    Interface — React 19, TypeScript, Vite, Tailwind, shadcn/ui, TanS
 docs/        Padrões do projeto
 ```
 
-Código organizado por módulo de negócio: `backend/src/main/java/br/com/carrental/<modulo>` e `frontend/src/features/<modulo>`.
+Código organizado por módulo de negócio: `backend/src/main/java/br/com/karter/<modulo>` e `frontend/src/features/<modulo>`.
 
 ## Comandos
 
@@ -55,7 +55,7 @@ pnpm dlx shadcn@latest add <componente>    # adicionar componente de UI
 ```
 
 Requisitos: JDK 21 ou mais novo, Node 24 (ver `.nvmrc`), pnpm e Docker. Não é preciso criar `.env`.
-`./mvnw spring-boot:run` usa o perfil `dev`, que cadastra dados fictícios em tabelas vazias (`br.com.carrental.dev.DadosFicticios`).
+`./mvnw spring-boot:run` usa o perfil `dev`, que cadastra dados fictícios em tabelas vazias (`br.com.karter.dev.DadosFicticios`).
 
 **Se a pessoa pedir para configurar ou rodar o projeto**, siga [docs/configuracao.md](docs/configuracao.md) passo a passo: confira os pré-requisitos, execute cada etapa, valide a verificação indicada e use a tabela de problemas comuns antes de tentar outra solução.
 

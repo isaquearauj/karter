@@ -39,7 +39,7 @@ O código é agrupado **por funcionalidade**, não por tipo técnico. Cada módu
 (cliente, veículo, locação, devolução, financeiro…) tem a sua pasta nos dois lados:
 
 ```
-backend/src/main/java/br/com/carrental/
+backend/src/main/java/br/com/karter/
 ├── cliente/                 um pacote por módulo
 │   ├── Cliente.java             entidade JPA
 │   ├── ClienteRepository.java   acesso a dados
@@ -85,8 +85,8 @@ frontend/src/
 Use o módulo de clientes como modelo e siga esta ordem. O exemplo é `veiculo`.
 
 1. **Banco**: crie `backend/src/main/resources/db/migration/V<n>__criar_tabela_veiculo.sql` ([banco-de-dados.md](banco-de-dados.md)).
-2. **Backend**: no pacote `br.com.carrental.veiculo`, crie `Veiculo`, `VeiculoRepository`, `dto/VeiculoRequest`, `dto/VeiculoResponse`, `VeiculoService` e `VeiculoController` ([backend.md](backend.md), [api.md](api.md)).
-3. **Dados fictícios**: acrescente exemplos do módulo em `br.com.carrental.dev.DadosFicticios`, para os colegas terem o que ver na tela.
+2. **Backend**: no pacote `br.com.karter.veiculo`, crie `Veiculo`, `VeiculoRepository`, `dto/VeiculoRequest`, `dto/VeiculoResponse`, `VeiculoService` e `VeiculoController` ([backend.md](backend.md), [api.md](api.md)).
+3. **Dados fictícios**: acrescente exemplos do módulo em `br.com.karter.dev.DadosFicticios`, para os colegas terem o que ver na tela.
 4. **Testes do backend**: `VeiculoServiceTest` (unitário) e `VeiculoControllerIntegrationTest` ([testes.md](testes.md)).
 5. **Frontend**: em `frontend/src/features/veiculos`, crie `api.ts`, `schema.ts`, `components/` e `pages/`, copiando a estrutura de clientes e usando os blocos do [design-system.md](design-system.md) ([frontend.md](frontend.md)).
 6. **Rotas e menu**: registre as rotas em `frontend/src/app/router.tsx` e o item de menu em `frontend/src/app/layout/AppLayout.tsx`.

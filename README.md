@@ -4,7 +4,7 @@
 
 **Português** | [English](README.en.md)
 
-[![CI](https://github.com/isaquearauj/car-rental-system/actions/workflows/ci.yml/badge.svg)](https://github.com/isaquearauj/car-rental-system/actions/workflows/ci.yml)
+[![CI](https://github.com/isaquearauj/karter/actions/workflows/ci.yml/badge.svg)](https://github.com/isaquearauj/karter/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
 ![Spring Boot 4](https://img.shields.io/badge/Spring_Boot-4.1-6DB33F?logo=springboot&logoColor=white)
 ![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=111827)
@@ -86,7 +86,7 @@ Os diagramas UML completos de **classes**, **componentes** e **implantação** e
 - **Revogação imediata sem estado compartilhado em memória:** a tabela `usuario` mantém a coluna `versao_sessao`, incrementada sempre que um administrador desativa a conta, altera o perfil ou redefine a senha. O filtro `ValidacaoSessaoFilter` valida essa versão a cada requisição autenticada e derruba imediatamente sessões antigas com `401`.
 - **Defesa em profundidade na autenticação:** senhas armazenadas exclusivamente em hash BCrypt com verificação em tempo constante (evitando enumeração de contas por resposta ou tempo), validação explícita do teto de 72 bytes UTF-8 do BCrypt, proteção contra força bruta com cache LRU `O(1)` de capacidade fixa contra esgotamento de memória (OOM) — retornando `429` após 5 falhas consecutivas por 15 minutos — e respostas de erro padronizadas em **Problem Details (RFC 9457)** em toda a API.
 - **Integridade de domínio e financeiro:** cada locação registra um *snapshot* do `valorDiaria` na retirada para preservar o histórico contratual mesmo após reajustes na frota. A devolução calcula automaticamente o valor final (no prazo, antecipada ou atrasada), libera o veículo e gera, na mesma transação, um lançamento financeiro automático vinculado à locação e bloqueado para exclusão manual.
-- **Arquitetura vertical modular e Design System restrito:** o código é organizado por módulo de negócio e espelhado entre `backend/src/main/java/br/com/carrental/<modulo>` e `frontend/src/features/<modulo>`, com separação rígida `Controller → Service → Repository` e exposição exclusiva via DTOs (`record`). No frontend, toda tela é composta por blocos reutilizáveis (`PageHeader`, `DataTable`, `FormModal`, `ConfirmDialog`) e tokens CSS sem cores fixas.
+- **Arquitetura vertical modular e Design System restrito:** o código é organizado por módulo de negócio e espelhado entre `backend/src/main/java/br/com/karter/<modulo>` e `frontend/src/features/<modulo>`, com separação rígida `Controller → Service → Repository` e exposição exclusiva via DTOs (`record`). No frontend, toda tela é composta por blocos reutilizáveis (`PageHeader`, `DataTable`, `FormModal`, `ConfirmDialog`) e tokens CSS sem cores fixas.
 - **Testes reais com PostgreSQL em CI:** **269 testes automatizados** executados a cada pull request no GitHub Actions — **147 no backend** (JUnit 5, Mockito e testes de integração com **Testcontainers PostgreSQL 17** validando migrations Flyway, constraints, segurança e regras de negócio) e **122 no frontend** (Vitest e Testing Library), acompanhados de verificação estrita de tipos (`tsc`) e lint (`oxlint`).
 
 ---

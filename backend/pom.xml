@@ -8,10 +8,10 @@
 		<version>4.1.2</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>br.com.carrental</groupId>
-	<artifactId>car-rental-api</artifactId>
+	<groupId>br.com.karter</groupId>
+	<artifactId>karter-api</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>car-rental-api</name>
+	<name>karter-api</name>
 	<description>API do sistema de locação de veículos</description>
 	<properties>
 		<java.version>21</java.version>

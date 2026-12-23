@@ -2,12 +2,14 @@
 # Uso: docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
 # Crie o arquivo .env.prod a partir de .env.prod.example (nunca versione .env.prod).
 
+name: karter-prod
+
 services:
   postgres:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-car_rental}
+      POSTGRES_DB: ${POSTGRES_DB:-karter}
       POSTGRES_USER: ${DB_USER:?Defina DB_USER no arquivo .env.prod}
       POSTGRES_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD no arquivo .env.prod}
     volumes:
@@ -23,7 +25,7 @@ services:
     restart: unless-stopped
     environment:
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod}
-      DB_URL: ${DB_URL:-jdbc:postgresql://postgres:5432/car_rental}
+      DB_URL: ${DB_URL:-jdbc:postgresql://postgres:5432/karter}
       DB_USER: ${DB_USER:?Defina DB_USER no arquivo .env.prod}
       DB_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD no arquivo .env.prod}
       ADMIN_NOME: ${ADMIN_NOME:-Administrador}

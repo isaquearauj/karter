@@ -4,7 +4,7 @@
 
 [Português](README.md) | **English**
 
-[![CI](https://github.com/isaquearauj/car-rental-system/actions/workflows/ci.yml/badge.svg)](https://github.com/isaquearauj/car-rental-system/actions/workflows/ci.yml)
+[![CI](https://github.com/isaquearauj/karter/actions/workflows/ci.yml/badge.svg)](https://github.com/isaquearauj/karter/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
 ![Spring Boot 4](https://img.shields.io/badge/Spring_Boot-4.1-6DB33F?logo=springboot&logoColor=white)
 ![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=111827)
@@ -86,7 +86,7 @@ Complete UML diagrams (**class**, **component**, and **deployment**) are maintai
 - **Instant Session Revocation Without Shared In-Memory State:** the `usuario` table tracks a `versao_sessao` counter incremented whenever an admin deactivates an account, changes a user's role, or resets a password. `ValidacaoSessaoFilter` checks this version on every authenticated request and immediately invalidates stale sessions with `401`.
 - **Defense-in-Depth Authentication:** passwords are stored exclusively as BCrypt hashes with constant-time verification to prevent account enumeration via response content or timing, explicit enforcement of BCrypt's 72-byte UTF-8 ceiling, brute-force protection backed by a fixed-capacity `O(1)` LRU cache to prevent OOM attacks (returning `429` for 15 minutes after 5 consecutive failures), and standardized **RFC 9457 Problem Details** error responses across the entire API.
 - **Domain & Financial Integrity:** every rental snapshots the vehicle's `valorDiaria` at pickup so historical contracts remain accurate even if fleet pricing changes later. Returning a vehicle computes the final amount (on-time, early, or overdue), releases the vehicle, and records a linked automatic revenue entry inside the same database transaction—protected against manual deletion.
-- **Vertical Modular Architecture & Strict Design System:** code is organized by business capability and mirrored across `backend/src/main/java/br/com/carrental/<module>` and `frontend/src/features/<module>`, enforcing strict `Controller → Service → Repository` boundaries and DTO-only (`record`) API contracts. The UI is built exclusively from reusable primitives (`PageHeader`, `DataTable`, `FormModal`, `ConfirmDialog`) and CSS design tokens with zero hardcoded colors.
+- **Vertical Modular Architecture & Strict Design System:** code is organized by business capability and mirrored across `backend/src/main/java/br/com/karter/<module>` and `frontend/src/features/<module>`, enforcing strict `Controller → Service → Repository` boundaries and DTO-only (`record`) API contracts. The UI is built exclusively from reusable primitives (`PageHeader`, `DataTable`, `FormModal`, `ConfirmDialog`) and CSS design tokens with zero hardcoded colors.
 - **Real PostgreSQL Test Suite in CI:** **269 automated tests** run on every pull request in GitHub Actions—**147 backend tests** (JUnit 5, Mockito, and **Testcontainers PostgreSQL 17** integration tests covering Flyway migrations, unique constraints, security rules, and domain workflows) and **122 frontend tests** (Vitest and Testing Library), alongside strict TypeScript checking (`tsc`) and linting (`oxlint`).
 
 ---

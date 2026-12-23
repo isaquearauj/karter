@@ -176,7 +176,7 @@ flowchart TB
         F_AUTH & SESSAO --> HTTP
     end
 
-    subgraph BE["Backend — Spring Boot 4 (br.com.carrental)"]
+    subgraph BE["Backend — Spring Boot 4 (br.com.karter)"]
         direction TB
         M_SEC["shared/security\n(Sessão HttpOnly, CSRF SPA,\nRBAC por Perfil, ValidacaoSessaoFilter)"]
         M_AUTH["auth\n/api/v1/auth"]
@@ -209,7 +209,7 @@ flowchart TB
 ```
 
 **Destaques arquiteturais:**
-- Organização **modular por área de negócio** espelhada no backend (`br.com.carrental.<modulo>`) e no frontend (`src/features/<modulo>`).
+- Organização **modular por área de negócio** espelhada no backend (`br.com.karter.<modulo>`) e no frontend (`src/features/<modulo>`).
 - No frontend, `RotaProtegida` e `lib/sessao` coordenam o carregamento da sessão e a visibilidade por perfil, enquanto `lib/http` gerencia cookies de sessão e o envio automático de `X-XSRF-TOKEN`.
 - No backend, `shared/security` concentra autenticação por sessão `HttpOnly`, proteção CSRF SPA, controle de acesso por perfil (`ADMIN` / `FUNCIONARIO`) e o `ValidacaoSessaoFilter`.
 - Cada módulo segue camadas rígidas `Controller → Service → Repository`, expondo apenas DTOs (`Request`/`Response`); `auth` autentica sobre `usuario`, `locacao` orquestra `cliente`, `veiculo` e `financeiro`, e `indicador` agrega dados de `veiculo`, `locacao` e `financeiro`.

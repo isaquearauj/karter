@@ -20,7 +20,7 @@ flowchart TB
         F_AUTH & SESSAO --> HTTP
     end
 
-    subgraph BE["Backend — Spring Boot 4 (br.com.carrental)"]
+    subgraph BE["Backend — Spring Boot 4 (br.com.karter)"]
         direction TB
         M_SEC["shared/security\n(Sessão HttpOnly, CSRF SPA,\nRBAC por Perfil, ValidacaoSessaoFilter)"]
         M_AUTH["auth\n/api/v1/auth"]
