@@ -104,17 +104,6 @@ O repositório já traz o Blueprint `render.yaml` na raiz, pré-configurado com:
    - **Se o seu serviço no Render recebeu outro nome/URL**, atualize o campo `destination` em `frontend/vercel.json` para a URL real do seu serviço antes de concluir o deploy.
 5. Clique em **Deploy** e teste o login acessando a URL gerada pela Vercel.
 
-### Passo 4 — Manter a demo sempre ativa (Keepalive no GitHub Actions)
-
-O workflow `.github/workflows/demo-keepalive.yml` já vem pronto no repositório:
-- Em horário comercial (seg–sáb, 08h–19h BRT), faz `GET /actuator/health/liveness` a cada 14 minutos para manter o container do **Render** acordado sem consultar o PostgreSQL (preservando a cota gratuita de compute do **Neon**).
-- A cada 3 dias (ou ao rodar manualmente), valida também `GET /actuator/health` completo.
-
-Para ativar após o deploy no Render:
-1. No GitHub, abra **Settings → Secrets and variables → Actions → Variables**.
-2. Clique em **New repository variable**.
-3. Crie `DEMO_API_URL` com a URL da sua API no Render (ex.: `https://karter-api.onrender.com`).
-
 ---
 
 ## Notas sobre o ambiente de demonstração
