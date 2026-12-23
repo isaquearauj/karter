@@ -32,7 +32,7 @@ export default function AlterarSenhaModal({ aberto, aoFechar }: Props) {
               className="rounded-lg border bg-muted px-4 py-3 text-sm leading-relaxed text-muted-foreground"
             >
               Esta é uma conta padrão do ambiente de demonstração e não pode ter a senha alterada. Para testar a troca
-              de senha, crie um novo usuário na aba <strong className="font-semibold text-foreground">Usuários</strong>.
+              de senha, crie uma conta própria em <strong className="font-semibold text-foreground">Criar conta</strong>.
             </p>
           </FormModalBody>
           <div className="flex shrink-0 justify-end border-t px-6 py-4 sm:px-7">
