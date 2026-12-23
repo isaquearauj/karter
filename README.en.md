@@ -4,6 +4,7 @@
 
 [Português](README.md) | **English**
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Online-16A34A?logo=vercel&logoColor=white)](https://karter-tau.vercel.app)
 [![CI](https://github.com/isaquearauj/karter/actions/workflows/ci.yml/badge.svg)](https://github.com/isaquearauj/karter/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
 ![Spring Boot 4](https://img.shields.io/badge/Spring_Boot-4.1-6DB33F?logo=springboot&logoColor=white)
@@ -27,7 +28,9 @@ The project started as a team effort for a **Software Engineering & Processes** 
 
 ## Demo & Credentials
 
-Karter ships with a dedicated demo profile (`SPRING_PROFILES_ACTIVE=prod,demo` + `VITE_DEMO_MODE=true`), ready to run via Docker Compose or hosted on a free cloud stack (**Neon** + **Render** + **Vercel**). See the full deployment guide in [docs/deploy.md](docs/deploy.md) *(in Portuguese)*.
+**Try the live demo:** [https://karter-tau.vercel.app](https://karter-tau.vercel.app) *(hosted on **Vercel** + **Render** + **Neon**; API docs on [Swagger UI](https://karter-api.onrender.com/swagger-ui.html))*
+
+Karter runs with a dedicated demo profile (`SPRING_PROFILES_ACTIVE=prod,demo` + `VITE_DEMO_MODE=true`), offering one-click demo sign-in, public self-registration (`FUNCIONARIO`), and automatic daily resets. See the full deployment guide in [docs/deploy.md](docs/deploy.md) *(in Portuguese)*.
 
 ### Demo & Local Development Accounts
 

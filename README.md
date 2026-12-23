@@ -4,6 +4,7 @@
 
 **Português** | [English](README.en.md)
 
+[![Demo Online](https://img.shields.io/badge/Demo-Online-16A34A?logo=vercel&logoColor=white)](https://karter-tau.vercel.app)
 [![CI](https://github.com/isaquearauj/karter/actions/workflows/ci.yml/badge.svg)](https://github.com/isaquearauj/karter/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
 ![Spring Boot 4](https://img.shields.io/badge/Spring_Boot-4.1-6DB33F?logo=springboot&logoColor=white)
@@ -27,7 +28,9 @@ O projeto nasceu como trabalho em equipe na disciplina de **Processos e Desenvol
 
 ## Demonstração e acesso
 
-O Karter está preparado para execução em modo demonstração (`SPRING_PROFILES_ACTIVE=prod,demo` + `VITE_DEMO_MODE=true`), tanto via Docker Compose quanto publicado gratuitamente na nuvem (**Neon** + **Render** + **Vercel**). O passo a passo completo de publicação está em [docs/deploy.md](docs/deploy.md).
+**Acesse a demonstração online:** [https://karter-tau.vercel.app](https://karter-tau.vercel.app) *(hospedada em **Vercel** + **Render** + **Neon**; documentação da API em [Swagger UI](https://karter-api.onrender.com/swagger-ui.html))*
+
+O Karter roda em modo demonstração (`SPRING_PROFILES_ACTIVE=prod,demo` + `VITE_DEMO_MODE=true`), com acesso em 1 clique na tela de login, cadastro público de novas contas (`FUNCIONARIO`) e reset diário automático. O passo a passo completo de publicação está em [docs/deploy.md](docs/deploy.md).
 
 ### Contas de demonstração e desenvolvimento
 
