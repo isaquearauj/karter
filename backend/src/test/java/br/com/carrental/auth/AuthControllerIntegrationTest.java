@@ -497,4 +497,131 @@ class AuthControllerIntegrationTest {
         mvc.perform(get("/api/v1/clientes").session(sessaoFunc3.session()))
                 .andExpect(status().isUnauthorized());
     }
+
+    @Test
+    void cadastroSemCsrfRetorna403() throws Exception {
+        mvc.perform(post("/api/v1/auth/cadastro")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nome": "Marina Silva", "email": "marina@karter.dev", "senha": "senhaSegura123"}
+                                """))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.status").value(403))
+                .andExpect(jsonPath("$.detail").value("Sessão de segurança expirada. Recarregue a página."));
+    }
+
+    @Test
+    void cadastroValidoCriaSempreFuncionarioIniciaSessaoERotacionaCsrf() throws Exception {
+        Cookie xsrfInicial = obterCookieXsrf();
+        MockHttpSession sessaoPrevia = new MockHttpSession();
+        String idAnterior = sessaoPrevia.getId();
+
+        // Mesmo enviando "perfil": "ADMIN" no JSON, o contrato ignora e cria sempre FUNCIONARIO.
+        MvcResult resultado = mvc.perform(post("/api/v1/auth/cadastro")
+                        .session(sessaoPrevia)
+                        .cookie(xsrfInicial)
+                        .header("X-XSRF-TOKEN", xsrfInicial.getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nome": "  Marina Silva ", "email": " Marina@Karter.Dev ", "senha": "senhaSegura123", "perfil": "ADMIN"}
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").isNumber())
+                .andExpect(jsonPath("$.nome").value("Marina Silva"))
+                .andExpect(jsonPath("$.email").value("marina@karter.dev"))
+                .andExpect(jsonPath("$.perfil").value("FUNCIONARIO"))
+                .andExpect(jsonPath("$.senha").doesNotExist())
+                .andExpect(jsonPath("$.senhaHash").doesNotExist())
+                .andReturn();
+
+        assertThat(sessaoPrevia.getId()).isNotEqualTo(idAnterior);
+        Cookie xsrfRotacionado = resultado.getResponse().getCookie("XSRF-TOKEN");
+        assertThat(xsrfRotacionado).isNotNull();
+        assertThat(xsrfRotacionado.getValue()).isNotBlank().isNotEqualTo(xsrfInicial.getValue());
+
+        Usuario salvo = usuarioRepository.findByEmail("marina@karter.dev").orElseThrow();
+        assertThat(salvo.getPerfil()).isEqualTo(PerfilUsuario.FUNCIONARIO);
+        assertThat(salvo.isAtivo()).isTrue();
+
+        // Sessão já iniciada: acessa /auth/me e /clientes, mas não /usuarios (403).
+        mvc.perform(get("/api/v1/auth/me").session(sessaoPrevia))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("marina@karter.dev"))
+                .andExpect(jsonPath("$.perfil").value("FUNCIONARIO"));
+
+        mvc.perform(get("/api/v1/clientes").session(sessaoPrevia))
+                .andExpect(status().isOk());
+
+        mvc.perform(get("/api/v1/usuarios").session(sessaoPrevia))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.detail").value("Você não tem permissão para acessar este recurso."));
+
+        // Com o XSRF-TOKEN rotacionado, consegue alterar a própria senha e fazer novo login.
+        mvc.perform(patch("/api/v1/auth/senha")
+                        .session(sessaoPrevia)
+                        .cookie(xsrfRotacionado)
+                        .header("X-XSRF-TOKEN", xsrfRotacionado.getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"senhaAtual": "senhaSegura123", "novaSenha": "novaSenha456"}
+                                """))
+                .andExpect(status().isNoContent());
+
+        fazerLogin("marina@karter.dev", "novaSenha456");
+    }
+
+    @Test
+    void cadastroComEmailJaCadastradoRetorna409() throws Exception {
+        Cookie xsrf = obterCookieXsrf();
+
+        mvc.perform(post("/api/v1/auth/cadastro")
+                        .cookie(xsrf)
+                        .header("X-XSRF-TOKEN", xsrf.getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nome": "Outro Nome", "email": " ADMIN@karter.dev ", "senha": "senhaSegura123"}
+                                """))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.detail").value("Já existe um usuário cadastrado com este e-mail."));
+    }
+
+    @Test
+    void cadastroComDadosInvalidosRetorna400() throws Exception {
+        Cookie xsrf = obterCookieXsrf();
+
+        // Senha curta (< 8 caracteres)
+        mvc.perform(post("/api/v1/auth/cadastro")
+                        .cookie(xsrf)
+                        .header("X-XSRF-TOKEN", xsrf.getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nome": "Marina Silva", "email": "marina@karter.dev", "senha": "1234567"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erros[0].campo").value("senha"));
+
+        // Senha multibyte > 72 bytes UTF-8
+        String senhaMultibyte = "á".repeat(40);
+        mvc.perform(post("/api/v1/auth/cadastro")
+                        .cookie(xsrf)
+                        .header("X-XSRF-TOKEN", xsrf.getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nome": "Marina Silva", "email": "marina@karter.dev", "senha": "%s"}
+                                """.formatted(senhaMultibyte)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erros[0].campo").value("senha"));
+
+        // E-mail inválido
+        mvc.perform(post("/api/v1/auth/cadastro")
+                        .cookie(xsrf)
+                        .header("X-XSRF-TOKEN", xsrf.getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nome": "Marina Silva", "email": "invalido", "senha": "senhaSegura123"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erros[0].campo").value("email"));
+    }
 }

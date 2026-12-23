@@ -39,6 +39,10 @@ describe('sanitizarDestinoVoltar', () => {
     '/login/',
     '/login/esqueci',
     '/login?voltar=/painel',
+    '/cadastro',
+    '/cadastro/',
+    '/cadastro/novo',
+    '/cadastro?voltar=/painel',
   ])('rejeita destino inseguro ou inválido (%s)', (destino) => {
     expect(sanitizarDestinoVoltar(destino)).toBeNull()
   })

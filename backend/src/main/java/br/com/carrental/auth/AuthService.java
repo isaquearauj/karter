@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import br.com.carrental.auth.dto.AlterarSenhaRequest;
+import br.com.carrental.auth.dto.CadastroRequest;
 import br.com.carrental.auth.dto.LoginRequest;
 import br.com.carrental.auth.dto.UsuarioLogadoResponse;
 import br.com.carrental.shared.exception.MuitasTentativasException;
@@ -64,6 +65,12 @@ public class AuthService {
 
         controleTentativas.registrarSucesso(email);
         Usuario usuario = encontrado.get();
+        return new ResultadoAutenticacao(paraPrincipal(usuario), UsuarioLogadoResponse.de(usuario));
+    }
+
+    @Transactional
+    public ResultadoAutenticacao cadastrar(CadastroRequest request) {
+        Usuario usuario = usuarioService.cadastrarFuncionario(request.nome(), request.email(), request.senha());
         return new ResultadoAutenticacao(paraPrincipal(usuario), UsuarioLogadoResponse.de(usuario));
     }
 

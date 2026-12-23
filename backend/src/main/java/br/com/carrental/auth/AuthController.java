@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.com.carrental.auth.dto.AlterarSenhaRequest;
+import br.com.carrental.auth.dto.CadastroRequest;
 import br.com.carrental.auth.dto.LoginRequest;
 import br.com.carrental.auth.dto.UsuarioLogadoResponse;
 import br.com.carrental.shared.exception.NaoAutenticadoException;
@@ -61,17 +62,19 @@ public class AuthController {
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse) {
         var resultado = service.autenticar(request);
+        iniciarSessaoAutenticada(resultado.principal(), httpRequest, httpResponse);
+        return resultado.usuario();
+    }
 
-        // Troca o ID da sessão quando já existe uma para mitigar session fixation.
-        if (httpRequest.getSession(false) != null) {
-            httpRequest.changeSessionId();
-        } else {
-            httpRequest.getSession(true);
-        }
-
-        salvarAutenticacaoNaSessao(resultado.principal(), httpRequest, httpResponse);
-        // Rotaciona o token CSRF imediatamente na resposta do login para evitar fixação de token.
-        csrfTokenRepository.saveToken(csrfTokenRepository.generateToken(httpRequest), httpRequest, httpResponse);
+    @PostMapping("/cadastro")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Cria uma nova conta de funcionário e inicia a sessão")
+    public UsuarioLogadoResponse cadastrar(
+            @Valid @RequestBody CadastroRequest request,
+            HttpServletRequest httpRequest,
+            HttpServletResponse httpResponse) {
+        var resultado = service.cadastrar(request);
+        iniciarSessaoAutenticada(resultado.principal(), httpRequest, httpResponse);
         return resultado.usuario();
     }
 
@@ -116,6 +119,22 @@ public class AuthController {
             httpRequest.changeSessionId();
         }
         salvarAutenticacaoNaSessao(atualizado, httpRequest, httpResponse);
+        csrfTokenRepository.saveToken(csrfTokenRepository.generateToken(httpRequest), httpRequest, httpResponse);
+    }
+
+    private void iniciarSessaoAutenticada(
+            UsuarioAutenticado principal,
+            HttpServletRequest httpRequest,
+            HttpServletResponse httpResponse) {
+        // Troca o ID da sessão quando já existe uma para mitigar session fixation.
+        if (httpRequest.getSession(false) != null) {
+            httpRequest.changeSessionId();
+        } else {
+            httpRequest.getSession(true);
+        }
+
+        salvarAutenticacaoNaSessao(principal, httpRequest, httpResponse);
+        // Rotaciona o token CSRF imediatamente na resposta para evitar fixação de token.
         csrfTokenRepository.saveToken(csrfTokenRepository.generateToken(httpRequest), httpRequest, httpResponse);
     }
 

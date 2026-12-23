@@ -79,11 +79,11 @@ Erro de validação (400) traz também a lista de campos:
 
 A API usa autenticação stateful por sessão (`HttpSession`) com cookie `HttpOnly` (`SameSite=Lax`).
 
-- **Rotas públicas:** `POST /api/v1/auth/login`, `GET /api/v1/auth/me`, `/swagger-ui/**`, `/swagger-ui.html`, `/v3/api-docs/**` e `/actuator/health`.
+- **Rotas públicas:** `POST /api/v1/auth/login`, `POST /api/v1/auth/cadastro` (auto-cadastro público; cria sempre perfil `FUNCIONARIO` e inicia a sessão), `GET /api/v1/auth/me`, `/swagger-ui/**`, `/swagger-ui.html`, `/v3/api-docs/**` e `/actuator/health`.
 - **Somente `ADMIN`:** `/api/v1/usuarios/**`, `/api/v1/lancamentos/**` e `/api/v1/indicadores/**`.
 - **Qualquer usuário autenticado (`ADMIN` ou `FUNCIONARIO`):** demais rotas de `/api/**` (clientes, veículos, locações, devoluções, logout e troca da própria senha).
 
-Toda requisição que altera estado (`POST`, `PUT`, `PATCH`, `DELETE`), inclusive `POST /api/v1/auth/login`, exige proteção CSRF:
+Toda requisição que altera estado (`POST`, `PUT`, `PATCH`, `DELETE`), inclusive `POST /api/v1/auth/login` e `POST /api/v1/auth/cadastro`, exige proteção CSRF:
 
 1. Chame `GET /api/v1/auth/me` (mesmo quando retorna `401`, a resposta entrega o cookie `XSRF-TOKEN` com `Path=/`).
 2. Envie o valor desse cookie no cabeçalho `X-XSRF-TOKEN` nas requisições que alteram estado.

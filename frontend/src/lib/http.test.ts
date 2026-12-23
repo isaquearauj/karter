@@ -74,7 +74,7 @@ describe('http', () => {
     expect(aoExpirar).toHaveBeenCalledTimes(1)
   })
 
-  it.each(['/auth/me', '/auth/login', '/auth/logout'])(
+  it.each(['/auth/me', '/auth/login', '/auth/cadastro', '/auth/logout'])(
     'não dispara sessão expirada quando %s responde 401',
     async (caminho) => {
       const aoExpirar = vi.fn()

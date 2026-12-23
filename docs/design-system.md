@@ -64,7 +64,7 @@ Ficam em `frontend/src/components/`. Use estes antes de criar qualquer coisa.
 
 | Bloco | Para quê |
 | --- | --- |
-| `MarcaKarter`, `IconeKarter` | Marca Karter (símbolo em laranja + nome em Sora), reutilizada na barra superior, na tela de login e na espera de sessão |
+| `MarcaKarter`, `IconeKarter` | Marca Karter (símbolo em laranja + nome em Sora), reutilizada na barra superior, nas telas de login e cadastro e na espera de sessão |
 | `CarregandoTela` | Tela cheia de espera enquanto `/auth/me` resolve (ou erro com "Tentar novamente") |
 | `PageHeader` | Título da tela, selo de contagem e ações (busca, filtros e botão principal) |
 | `SearchInput` | Campo de busca das listagens (use com `useValorAtrasado`). Largura fixa: o texto de ajuda precisa caber inteiro |
@@ -135,12 +135,14 @@ Base (shadcn/ui), em `frontend/src/components/ui/`: `Button`, `Input`, `Field`/`
 - À direita da barra escura fica o menu do usuário (`DropdownMenu`), exibindo o nome do usuário autenticado e as ações **Alterar senha** (abre `AlterarSenhaModal` sob demanda com `lazy()`) e **Sair**. A ação **Sair** usa cor neutra (vermelho fica reservado apenas a exclusão e erro).
 - Em telas estreitas, a marca e o menu do usuário permanecem alinhados na primeira linha da barra, enquanto os itens de navegação quebram abaixo com divisória sutil.
 
-### Tela de login
+### Telas de login e cadastro
 
-- Rota pública `/login`, renderizada **fora** do `AppLayout`.
-- Composição em duas colunas no desktop (`min-h-svh`): painel lateral escuro (`bg-header text-header-foreground`) com `MarcaKarter`, acento em `bg-header-accent` e destaques curtos do sistema; à direita, sobre `bg-background`, um cartão `bg-card border rounded-xl` centralizado com o formulário (`E-mail`, `Senha` com alternância de visibilidade e botão principal `Entrar`).
+- Rotas públicas `/login` e `/cadastro`, renderizadas **fora** do `AppLayout`, compartilhando `AuthLayout` (`features/auth/components/AuthLayout.tsx`).
+- Composição em duas colunas no desktop (`min-h-svh`): painel lateral escuro (`bg-header text-header-foreground`) com `MarcaKarter`, acento em `bg-header-accent` e destaques curtos do sistema; à direita, sobre `bg-background`, um cartão `bg-card border rounded-xl` centralizado com o formulário e o link de rodapé alternando entre `/login` (`Entrar`) e `/cadastro` (`Criar conta`).
 - Em celular, o painel lateral é substituído por uma faixa superior escura compacta com `MarcaKarter`, mantendo o cartão centralizado abaixo.
-- Avisos de sessão expirada aparecem em destaque suave (`bg-accent text-accent-foreground`); erros de credenciais ou bloqueio temporário aparecem em alerta `text-destructive` sobre `bg-destructive/10`. Toda a tela usa exclusivamente os tokens de `index.css`.
+- Em `/login`, o bloco opcional de demonstração (`VITE_DEMO_MODE=true`) oferece acesso em um clique sem expor a senha na interface; avisos de sessão expirada aparecem em destaque suave (`bg-accent text-accent-foreground`).
+- Em `/cadastro`, os campos (`Nome completo`, `E-mail`, `Senha` com `FieldDescription` e `Confirmar senha`) usam `PasswordInput` para alternância de visibilidade e exibem conflitos de e-mail duplicado diretamente no campo `E-mail`.
+- Erros gerais (credenciais inválidas, bloqueio temporário ou falha de rede) aparecem em alerta `text-destructive` sobre `bg-destructive/10`. Toda a tela usa exclusivamente os tokens de `index.css`.
 
 ## Textos
 

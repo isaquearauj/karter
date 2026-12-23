@@ -1,5 +1,6 @@
 import { createBrowserRouter, type RouteObject } from 'react-router'
 
+import { CadastroPage } from '@/features/auth/pages/CadastroPage'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { ClientesPage } from '@/features/clientes/pages/ClientesPage'
 import { FinanceiroPage } from '@/features/financeiro/pages/FinanceiroPage'
@@ -19,6 +20,7 @@ import { NotFoundPage } from './pages/NotFoundPage'
  */
 export const rotas: RouteObject[] = [
   { path: '/login', element: <LoginPage /> },
+  { path: '/cadastro', element: <CadastroPage /> },
   {
     element: <RotaProtegida />,
     children: [

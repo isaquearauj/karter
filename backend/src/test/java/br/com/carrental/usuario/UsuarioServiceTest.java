@@ -92,6 +92,34 @@ class UsuarioServiceTest {
     }
 
     @Test
+    void cadastrarFuncionarioSalvaSempreComoFuncionarioAtivoComEmailNormalizado() {
+        when(repository.existsByEmail("marina@karter.dev")).thenReturn(false);
+        when(passwordEncoder.encode("senhaSegura123")).thenReturn("{bcrypt}hash-gerado");
+        when(repository.save(any(Usuario.class))).thenAnswer(invocacao -> invocacao.getArgument(0));
+
+        Usuario resultado = service.cadastrarFuncionario("  Marina Silva ", " Marina@Karter.Dev ", "senhaSegura123");
+
+        ArgumentCaptor<Usuario> salvo = ArgumentCaptor.forClass(Usuario.class);
+        verify(repository).save(salvo.capture());
+        assertThat(salvo.getValue().getNome()).isEqualTo("Marina Silva");
+        assertThat(salvo.getValue().getEmail()).isEqualTo("marina@karter.dev");
+        assertThat(salvo.getValue().getSenhaHash()).isEqualTo("{bcrypt}hash-gerado");
+        assertThat(salvo.getValue().getPerfil()).isEqualTo(PerfilUsuario.FUNCIONARIO);
+        assertThat(salvo.getValue().isAtivo()).isTrue();
+        assertThat(resultado).isSameAs(salvo.getValue());
+    }
+
+    @Test
+    void cadastrarFuncionarioBloqueiaEmailDuplicado() {
+        when(repository.existsByEmail("marina@karter.dev")).thenReturn(true);
+
+        assertThatThrownBy(() -> service.cadastrarFuncionario("Marina", " MARINA@karter.dev ", "senhaSegura123"))
+                .isInstanceOf(ConflitoException.class)
+                .hasMessage("Já existe um usuário cadastrado com este e-mail.");
+        verify(repository, never()).save(any());
+    }
+
+    @Test
     void buscarPorIdRetornaUsuario() {
         when(repository.findById(1L))
                 .thenReturn(Optional.of(usuarioComId(1L, "Ana Admin", "admin@karter.dev", PerfilUsuario.ADMIN)));

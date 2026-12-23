@@ -92,9 +92,7 @@ export function LoginForm({ onSubmit, modoDemo = false }: Props) {
           >
             <p className="text-sm font-semibold text-foreground">Ambiente de demonstração</p>
             <p className="mt-1 text-xs text-muted-foreground">
-              Entre em um clique ou use a senha{' '}
-              <code className="font-mono font-medium text-foreground">{SENHA_DEMO}</code>. Os dados são restaurados
-              diariamente.
+              Entre em um clique para explorar o sistema. Os dados são restaurados diariamente.
             </p>
 
             <div className="mt-3 flex flex-col gap-2">

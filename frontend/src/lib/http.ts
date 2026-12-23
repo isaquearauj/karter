@@ -6,7 +6,7 @@
 
 const BASE_URL = '/api/v1'
 const METODOS_COM_CSRF = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
-const CAMINHOS_SEM_EXPIRAR_SESSAO = new Set(['/auth/me', '/auth/login', '/auth/logout'])
+const CAMINHOS_SEM_EXPIRAR_SESSAO = new Set(['/auth/me', '/auth/login', '/auth/cadastro', '/auth/logout'])
 
 export interface ErroDeCampo {
   campo: string

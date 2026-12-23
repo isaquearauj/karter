@@ -38,6 +38,7 @@ function renderizar(
       <MemoryRouter initialEntries={[entrada]}>
         <Routes>
           <Route path="/login" element={<LoginPage modoDemo={modoDemo} />} />
+          <Route path="/cadastro" element={<div>Tela de cadastro</div>} />
           <Route path="/painel" element={<div>Painel administrativo</div>} />
           <Route path="/locacoes" element={<div>Lista de locações</div>} />
           <Route path="/clientes" element={<div>Lista de clientes</div>} />
@@ -86,7 +87,7 @@ describe('LoginPage', () => {
     expect(screen.queryByRole('button', { name: /Administrador/ })).not.toBeInTheDocument()
   })
 
-  it('exibe credenciais e autentica em um clique no modo demo', async () => {
+  it('autentica em um clique no modo demo sem expor a senha na tela', async () => {
     const mutateAsync = vi.fn().mockResolvedValue(ADMIN)
     mockUseSessao.mockReturnValue({ data: null, isPending: false })
     mockUseLogin.mockReturnValue({ mutateAsync })
@@ -94,8 +95,10 @@ describe('LoginPage', () => {
     renderizar('/login', true)
 
     expect(screen.getByText('Ambiente de demonstração')).toBeInTheDocument()
-    expect(screen.getByText(/Os dados são restaurados diariamente\./)).toBeInTheDocument()
-    expect(screen.getByText('karter123')).toBeInTheDocument()
+    expect(
+      screen.getByText('Entre em um clique para explorar o sistema. Os dados são restaurados diariamente.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/karter123/i)).not.toBeInTheDocument()
 
     await userEvent.setup().click(screen.getByRole('button', { name: /Administrador/ }))
 
@@ -104,6 +107,17 @@ describe('LoginPage', () => {
       senha: 'karter123',
     })
     expect(await screen.findByText('Painel administrativo')).toBeInTheDocument()
+  })
+
+  it('oferece link para a tela de cadastro', async () => {
+    mockUseSessao.mockReturnValue({ data: null, isPending: false })
+    mockUseLogin.mockReturnValue({ mutateAsync: vi.fn() })
+
+    renderizar('/login', false)
+
+    await userEvent.setup().click(screen.getByRole('link', { name: 'Criar conta' }))
+
+    expect(await screen.findByText('Tela de cadastro')).toBeInTheDocument()
   })
 
   it('autentica como funcionário pelo botão rápido no modo demo', async () => {

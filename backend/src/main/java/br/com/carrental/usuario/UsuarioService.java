@@ -61,6 +61,21 @@ public class UsuarioService implements VerificadorSessaoUsuario {
         return UsuarioResponse.de(repository.save(usuario));
     }
 
+    @Transactional
+    public Usuario cadastrarFuncionario(String nome, String email, String senha) {
+        String emailNormalizado = normalizarEmail(email);
+        if (repository.existsByEmail(emailNormalizado)) {
+            throw emailDuplicado();
+        }
+
+        Usuario usuario = new Usuario(
+                nome.trim(),
+                emailNormalizado,
+                passwordEncoder.encode(senha),
+                PerfilUsuario.FUNCIONARIO);
+        return repository.save(usuario);
+    }
+
     public UsuarioResponse buscarPorId(Long id) {
         return UsuarioResponse.de(obter(id));
     }

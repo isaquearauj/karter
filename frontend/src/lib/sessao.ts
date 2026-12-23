@@ -56,7 +56,7 @@ export function definirSessaoSendoEncerrada(ativo: boolean) {
 }
 
 /**
- * Valida o parâmetro `?voltar=` para evitar open redirect e loops em `/login`.
+ * Valida o parâmetro `?voltar=` para evitar open redirect e loops em `/login` e `/cadastro`.
  * Aceita apenas caminhos relativos internos começando com `/` (e nunca `//` ou `\`).
  */
 export function sanitizarDestinoVoltar(voltar: string | null | undefined): string | null {
@@ -67,7 +67,15 @@ export function sanitizarDestinoVoltar(voltar: string | null | undefined): strin
   try {
     const url = new URL(voltar, 'https://karter.local')
     if (url.origin !== 'https://karter.local') return null
-    if (!url.pathname.startsWith('/') || url.pathname === '/login' || url.pathname.startsWith('/login/')) return null
+    if (
+      !url.pathname.startsWith('/') ||
+      url.pathname === '/login' ||
+      url.pathname.startsWith('/login/') ||
+      url.pathname === '/cadastro' ||
+      url.pathname.startsWith('/cadastro/')
+    ) {
+      return null
+    }
     return `${url.pathname}${url.search}${url.hash}`
   } catch {
     return null
@@ -112,6 +120,18 @@ export function useLogin() {
   return useMutation({
     mutationFn: (credenciais: { email: string; senha: string }) =>
       http<UsuarioLogado>('/auth/login', { method: 'POST', body: credenciais }),
+    onSuccess: (usuario) => {
+      queryClient.clear()
+      queryClient.setQueryData(CHAVE_SESSAO, usuario)
+    },
+  })
+}
+
+export function useCadastro() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (dados: { nome: string; email: string; senha: string }) =>
+      http<UsuarioLogado>('/auth/cadastro', { method: 'POST', body: dados }),
     onSuccess: (usuario) => {
       queryClient.clear()
       queryClient.setQueryData(CHAVE_SESSAO, usuario)

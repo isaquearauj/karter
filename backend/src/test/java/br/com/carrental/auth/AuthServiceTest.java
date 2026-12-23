@@ -19,6 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import br.com.carrental.auth.dto.AlterarSenhaRequest;
+import br.com.carrental.auth.dto.CadastroRequest;
 import br.com.carrental.auth.dto.LoginRequest;
 import br.com.carrental.shared.exception.MuitasTentativasException;
 import br.com.carrental.shared.exception.NaoAutenticadoException;
@@ -142,5 +143,33 @@ class AuthServiceTest {
         var principal = service.alterarPropriaSenha(1L, new AlterarSenhaRequest("karter123", "novaSenha123"));
 
         assertThat(principal.versaoSessao()).isEqualTo(1L);
+    }
+
+    @Test
+    void cadastrarDelegaParaUsuarioServiceERetornaPrincipalFuncionario() {
+        Usuario cadastrado = new Usuario(
+                "Marina Silva", "marina@karter.dev", "{bcrypt}hash-novo", PerfilUsuario.FUNCIONARIO);
+        try {
+            Field campoId = Usuario.class.getDeclaredField("id");
+            campoId.setAccessible(true);
+            campoId.set(cadastrado, 10L);
+        } catch (ReflectiveOperationException ex) {
+            throw new IllegalStateException(ex);
+        }
+
+        when(usuarioService.cadastrarFuncionario("Marina Silva", "marina@karter.dev", "senhaSegura123"))
+                .thenReturn(cadastrado);
+
+        var resultado = service.cadastrar(new CadastroRequest("Marina Silva", " marina@karter.dev ", "senhaSegura123"));
+
+        verify(usuarioService).cadastrarFuncionario("Marina Silva", "marina@karter.dev", "senhaSegura123");
+        assertThat(resultado.principal().id()).isEqualTo(10L);
+        assertThat(resultado.principal().email()).isEqualTo("marina@karter.dev");
+        assertThat(resultado.principal().perfil()).isEqualTo("FUNCIONARIO");
+        assertThat(resultado.principal().versaoSessao()).isZero();
+        assertThat(resultado.usuario().id()).isEqualTo(10L);
+        assertThat(resultado.usuario().nome()).isEqualTo("Marina Silva");
+        assertThat(resultado.usuario().email()).isEqualTo("marina@karter.dev");
+        assertThat(resultado.usuario().perfil()).isEqualTo(PerfilUsuario.FUNCIONARIO);
     }
 }
