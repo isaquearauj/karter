@@ -86,4 +86,34 @@ describe('http', () => {
       expect(aoExpirar).not.toHaveBeenCalled()
     },
   )
+
+  describe('tempo limite', () => {
+    beforeEach(() => {
+      // Simula um servidor que nunca responde: só termina quando o sinal é abortado.
+      fetchMock.mockImplementationOnce(
+        (_url, init) =>
+          new Promise((_resolve, reject) => {
+            init?.signal?.addEventListener('abort', () => reject(init.signal?.reason))
+          }),
+      )
+    })
+
+    it('lança ApiError quando o servidor não responde dentro do tempo limite', async () => {
+      const { signal } = new AbortController()
+
+      await expect(http('/auth/me', { signal, tempoLimiteMs: 10 })).rejects.toMatchObject({
+        name: 'ApiError',
+        status: 0,
+        message: 'O servidor demorou demais para responder. Tente novamente.',
+      } satisfies Partial<ApiError>)
+    })
+
+    it('mantém o cancelamento do chamador como AbortError', async () => {
+      const controle = new AbortController()
+      const requisicao = http('/auth/me', { signal: controle.signal, tempoLimiteMs: 60_000 })
+      controle.abort()
+
+      await expect(requisicao).rejects.toMatchObject({ name: 'AbortError' })
+    })
+  })
 })

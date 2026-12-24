@@ -65,7 +65,7 @@ Ficam em `frontend/src/components/`. Use estes antes de criar qualquer coisa.
 | Bloco | Para quê |
 | --- | --- |
 | `MarcaKarter`, `IconeKarter` | Marca Karter (símbolo em laranja + nome em Sora), reutilizada na barra superior, nas telas de login e cadastro e na espera de sessão |
-| `CarregandoTela` | Tela cheia de espera enquanto `/auth/me` resolve (ou erro com "Tentar novamente") |
+| `CarregandoTela` | Tela cheia de espera enquanto `/auth/me` resolve, com contador de segundos após 3 s (ou erro com "Tentar novamente") |
 | `PageHeader` | Título da tela, selo de contagem e ações (busca, filtros e botão principal) |
 | `SearchInput` | Campo de busca das listagens (use com `useValorAtrasado`). Largura fixa: o texto de ajuda precisa caber inteiro |
 | `Select` | Lista de seleção padrão. **Nunca use `<select>` do HTML.** Em formulário, dentro de um `Field` (passe o `id` do `FieldLabel`) |

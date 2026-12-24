@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { mensagemDeErro } from '@/lib/http'
 
-const ATRASO_AVISO_SERVIDOR_MS = 3_000
+const ATRASO_AVISO_SERVIDOR_S = 3
 const MENSAGEM_INICIANDO_SERVIDOR =
   'Iniciando o servidor… no primeiro acesso isso pode levar até 50 segundos.'
 
@@ -19,16 +19,22 @@ interface Props {
  * piscar a tela de login para usuários já autenticados.
  */
 export function CarregandoTela({ erro, aoTentarNovamente }: Props) {
-  const [demorando, setDemorando] = useState(false)
+  const [segundos, setSegundos] = useState(0)
+  const demorando = segundos >= ATRASO_AVISO_SERVIDOR_S
 
   useEffect(() => {
     if (erro) {
       return
     }
-    const timer = setTimeout(() => setDemorando(true), ATRASO_AVISO_SERVIDOR_MS)
+    // Mede pelo relógio: o navegador atrasa o intervalo quando a aba fica em segundo plano.
+    const inicio = Date.now()
+    const intervalo = setInterval(
+      () => setSegundos(Math.round((Date.now() - inicio) / 1_000)),
+      1_000,
+    )
     return () => {
-      clearTimeout(timer)
-      setDemorando(false)
+      clearInterval(intervalo)
+      setSegundos(0)
     }
   }, [erro])
 
@@ -52,7 +58,13 @@ export function CarregandoTela({ erro, aoTentarNovamente }: Props) {
           <Skeleton className="h-2 w-40 rounded-full" />
           <p className="text-sm text-muted-foreground">Verificando sessão…</p>
           {demorando && (
-            <p className="max-w-xs text-xs text-muted-foreground">{MENSAGEM_INICIANDO_SERVIDOR}</p>
+            <>
+              <p className="max-w-xs text-xs text-muted-foreground">{MENSAGEM_INICIANDO_SERVIDOR}</p>
+              {/* Oculto do leitor de tela para não ser anunciado a cada segundo. */}
+              <p aria-hidden="true" className="text-xs text-muted-foreground tabular-nums">
+                Aguardando há {segundos} s
+              </p>
+            </>
           )}
         </div>
       )}

@@ -33,7 +33,7 @@ Cada módulo tem **uma rota**: cadastro, edição e exclusão acontecem em modal
 
 **Sessão e proteção de rotas**
 - Os hooks e utilitários compartilhados de sessão ficam em `@/lib/sessao` (`useSessao`, `useLogin`, `useCadastro`, `useLogout`, `useAlterarSenha`, `rotaInicialPorPerfil`, `sanitizarDestinoVoltar`), para que `app/` e outras features possam ler a sessão ou os tipos de perfil sem importar de outra feature.
-- `useSessao()` consulta `GET /auth/me` e trata `401` como `null` ("sem sessão"), nunca como erro de tela. Nenhum dado de usuário ou token vai para `localStorage`/`sessionStorage`.
+- `useSessao()` consulta `GET /auth/me` e trata `401` como `null` ("sem sessão"), nunca como erro de tela. A espera é limitada a 90 s (`tempoLimiteMs` do `http()`); depois disso, a tela mostra erro com "Tentar novamente". Nenhum dado de usuário ou token vai para `localStorage`/`sessionStorage`.
 - `useLogout()` chama `POST /auth/logout` (tratando `401` como sessão já encerrada) e o chamador limpa todo o cache do `QueryClient` (`limparSessaoNoCache`) enquanto navega para `/login` limpo; o backend já rotaciona o cookie `XSRF-TOKEN` na própria resposta do logout.
 - A guarda de rotas fica em `src/app/components/RotaProtegida.tsx`:
   - Enquanto `useSessao()` resolve, exibe `CarregandoTela` (evita piscar `/login`).

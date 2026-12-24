@@ -104,10 +104,20 @@ O repositório já traz o Blueprint `render.yaml` na raiz, pré-configurado com:
    - **Se o seu serviço no Render recebeu outro nome/URL**, atualize o campo `destination` em `frontend/vercel.json` para a URL real do seu serviço antes de concluir o deploy.
 5. Clique em **Deploy** e teste o login acessando a URL gerada pela Vercel.
 
+### Passo 4 — Reduzir o cold start da demo (keepalive no GitHub Actions)
+
+O workflow `.github/workflows/demo-keepalive.yml` já vem ativo no repositório:
+- De segunda a sábado, das 08h às 20h (BRT), faz `GET /actuator/health/liveness` a cada 10 minutos para manter o container do **Render** acordado sem consultar o PostgreSQL (preservando a cota gratuita de compute do **Neon**).
+- A cada 3 dias (ou ao rodar manualmente), valida também `GET /actuator/health` completo.
+
+Ele usa `https://karter-api.onrender.com` por padrão. Se a sua API tem outra URL, crie a variável `DEMO_API_URL` em **Settings → Secrets and variables → Actions → Variables**.
+
+O GitHub pode atrasar ou pular agendamentos, e os desativa após 60 dias sem atividade em repositório público. Por isso o cold start fica raro no horário coberto, mas não impossível.
+
 ---
 
 ## Notas sobre o ambiente de demonstração
 
-- **Cold start do Render (plano gratuito):** após cerca de 15 minutos sem requisições, a instância da API hiberna. A primeira requisição depois disso leva aproximadamente **50 segundos** enquanto o container acorda; as chamadas seguintes voltam ao tempo normal.
+- **Cold start do Render (plano gratuito):** após cerca de 15 minutos sem requisições, a instância da API hiberna. A primeira requisição depois disso leva aproximadamente **50 segundos** enquanto o container acorda; as chamadas seguintes voltam ao tempo normal. A tela de espera mostra os segundos decorridos e, após 90 segundos sem resposta, exibe um erro com **Tentar novamente**.
 - **Reset automático diário:** quando a API roda com o perfil `demo`, os dados do banco são restaurados para o estado inicial fictício todos os dias às **03:00 (horário de Brasília / BRT)**.
 - **Credenciais da demonstração:** `admin@karter.dev` (administrador) e `funcionario@karter.dev` (funcionário), ambos com senha `karter123`. Com `VITE_DEMO_MODE=true`, a tela de login exibe botões para testar esses perfis diretamente. No perfil `demo`, essas duas contas padrão ficam protegidas contra alteração de senha, edição ou desativação (`409 Conflict`), enquanto novos usuários cadastrados durante os testes podem ser editados e alterar a própria senha normalmente.

@@ -13,6 +13,9 @@ export interface UsuarioLogado {
 
 export const CHAVE_SESSAO = ['auth', 'me'] as const
 
+/** Cobre com folga o cold start da API na demo (cerca de 50 s) sem deixar a espera indefinida. */
+const TEMPO_LIMITE_SESSAO_MS = 90_000
+
 export const MENSAGEM_SESSAO_EXPIRADA = 'Sua sessão expirou. Entre novamente.'
 
 export const ROTULO_PERFIL: Record<PerfilUsuario, string> = {
@@ -104,7 +107,7 @@ export function useSessao() {
     queryKey: CHAVE_SESSAO,
     queryFn: async ({ signal }) => {
       try {
-        return await http<UsuarioLogado>('/auth/me', { signal })
+        return await http<UsuarioLogado>('/auth/me', { signal, tempoLimiteMs: TEMPO_LIMITE_SESSAO_MS })
       } catch (erro) {
         if (erro instanceof ApiError && erro.status === 401) return null
         throw erro

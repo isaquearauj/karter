@@ -34,6 +34,8 @@ interface Opcoes {
   params?: Parametros
   body?: unknown
   signal?: AbortSignal
+  /** Tempo máximo de espera. Sem valor, vale o limite do navegador ou do proxy. */
+  tempoLimiteMs?: number
 }
 
 let aoExpirarSessao: (() => void) | null = null
@@ -69,6 +71,17 @@ function montarUrl(caminho: string, params?: Parametros) {
   return `${BASE_URL}${caminho}${sufixo}`
 }
 
+/** Compara pelo nome, e não por `instanceof DOMException`, que falha entre contextos (ex.: jsdom e Node). */
+function nomeDoErro(erro: unknown): string | undefined {
+  return typeof erro === 'object' && erro !== null && 'name' in erro ? String(erro.name) : undefined
+}
+
+function montarSinal({ signal, tempoLimiteMs }: Opcoes): AbortSignal | undefined {
+  if (tempoLimiteMs === undefined) return signal
+  const limite = AbortSignal.timeout(tempoLimiteMs)
+  return signal ? AbortSignal.any([signal, limite]) : limite
+}
+
 function montarCabecalhos(metodo: string, temCorpo: boolean): Record<string, string> | undefined {
   const cabecalhos: Record<string, string> = {}
   if (temCorpo) {
@@ -92,10 +105,14 @@ export async function http<T>(caminho: string, opcoes: Opcoes = {}): Promise<T> 
       credentials: 'same-origin',
       headers: montarCabecalhos(metodo, opcoes.body !== undefined),
       body: opcoes.body === undefined ? undefined : JSON.stringify(opcoes.body),
-      signal: opcoes.signal,
+      signal: montarSinal(opcoes),
     })
   } catch (erro) {
-    if (erro instanceof DOMException && erro.name === 'AbortError') throw erro
+    const nome = nomeDoErro(erro)
+    if (nome === 'AbortError') throw erro
+    if (nome === 'TimeoutError') {
+      throw new ApiError(0, 'O servidor demorou demais para responder. Tente novamente.')
+    }
     throw new ApiError(0, 'Sem conexão com o servidor. Verifique se a API está no ar.')
   }
 

@@ -28,6 +28,25 @@ describe('CarregandoTela', () => {
     expect(screen.getByText(AVISO_COLD_START)).toBeInTheDocument()
   })
 
+  it('conta os segundos de espera e recomeça ao tentar novamente depois de um erro', () => {
+    vi.useFakeTimers()
+    const { rerender } = render(<CarregandoTela />)
+
+    act(() => {
+      vi.advanceTimersByTime(12_000)
+    })
+    expect(screen.getByText('Aguardando há 12 s')).toBeInTheDocument()
+
+    rerender(<CarregandoTela erro={new Error('Falha de rede')} />)
+    expect(screen.queryByText(/Aguardando há/)).not.toBeInTheDocument()
+
+    rerender(<CarregandoTela />)
+    act(() => {
+      vi.advanceTimersByTime(4_000)
+    })
+    expect(screen.getByText('Aguardando há 4 s')).toBeInTheDocument()
+  })
+
   it('não exibe o aviso de servidor iniciando quando há erro', () => {
     vi.useFakeTimers()
     render(<CarregandoTela erro={new Error('Falha de rede')} />)
