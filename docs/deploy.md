@@ -112,7 +112,7 @@ O workflow `.github/workflows/demo-keepalive.yml` já vem ativo no repositório:
 
 Ele usa `https://karter-api.onrender.com` por padrão. Se a sua API tem outra URL, crie a variável `DEMO_API_URL` em **Settings → Secrets and variables → Actions → Variables**.
 
-**Não conte só com ele:** o GitHub atrasa e pula agendamentos (em dezembro de 2026 rodou cerca de 4 vezes por dia, em vez de a cada 10 minutos) e os desativa após 60 dias sem atividade em repositório público. Para manter a demo realmente acordada, use um agendador confiável (cron em um servidor ou serviço de monitoramento) chamando `/actuator/health/liveness` a cada 10 minutos.
+**Não conte só com ele:** o GitHub atrasa e pula agendamentos (em dezembro de 2026 rodou cerca de 4 vezes por dia, em vez de a cada 10 minutos) e os desativa após 60 dias sem atividade em repositório público. Para manter a demo realmente acordada, use um serviço gratuito de monitoramento, como o UptimeRobot, chamando `/actuator/health/liveness` a cada 5 minutos (rota que não consulta o banco).
 
 ---
 

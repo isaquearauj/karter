@@ -13,7 +13,7 @@ import { loginSchema, type LoginFormValues } from '../schema'
 const VAZIO: LoginFormValues = { email: '', senha: '' }
 const ATRASO_AVISO_SERVIDOR_MS = 3_000
 const MENSAGEM_INICIANDO_SERVIDOR =
-  'Iniciando o servidor… no primeiro acesso isso pode levar até 50 segundos.'
+  'Iniciando o servidor… no primeiro acesso isso pode levar alguns minutos.'
 
 const SENHA_DEMO = 'karter123'
 const CONTAS_DEMO = [

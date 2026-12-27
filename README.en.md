@@ -41,7 +41,7 @@ Karter runs with a dedicated demo profile (`SPRING_PROFILES_ACTIVE=prod,demo` + 
 
 > **Demo environment notes (`demo` profile):**
 > - Sample data is automatically reset every day at **03:00 BRT (06:00 UTC)** to keep the sandbox clean.
-> - On **Render's free tier**, the API container spins down after ~15 minutes of inactivity; the first request after idle takes roughly **50 seconds** (*cold start*) while the container wakes up.
+> - On **Render's free tier**, the API container spins down after ~15 minutes of inactivity; the first request after idle may take **a few minutes** (*cold start*) while the container wakes up.
 
 ---
 

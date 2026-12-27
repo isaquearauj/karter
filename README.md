@@ -41,7 +41,7 @@ O Karter roda em modo demonstração (`SPRING_PROFILES_ACTIVE=prod,demo` + `VITE
 
 > **Notas do ambiente de demonstração (`demo`):**
 > - Os dados fictícios são restaurados automaticamente todos os dias às **03:00 (horário de Brasília / BRT)** para manter o ambiente limpo.
-> - Na publicação gratuita no **Render**, a API hiberna após ~15 minutos sem uso; a primeira requisição após esse período leva cerca de **50 segundos** (*cold start*) até o container acordar.
+> - Na publicação gratuita no **Render**, a API hiberna após ~15 minutos sem uso; a primeira requisição após esse período pode levar **alguns minutos** (*cold start*) até o container acordar.
 
 ---
 

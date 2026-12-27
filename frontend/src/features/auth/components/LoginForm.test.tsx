@@ -6,7 +6,7 @@ import { ApiError } from '@/lib/http'
 
 import { LoginForm } from './LoginForm'
 
-const AVISO_COLD_START = 'Iniciando o servidor… no primeiro acesso isso pode levar até 50 segundos.'
+const AVISO_COLD_START = 'Iniciando o servidor… no primeiro acesso isso pode levar alguns minutos.'
 
 function renderizar(onSubmit = vi.fn().mockResolvedValue(undefined), modoDemo = false) {
   render(<LoginForm onSubmit={onSubmit} modoDemo={modoDemo} />)

@@ -13,7 +13,7 @@ import { cadastroSchema, type CadastroFormValues } from '../schema'
 const VAZIO: CadastroFormValues = { nome: '', email: '', senha: '', confirmacaoSenha: '' }
 const ATRASO_AVISO_SERVIDOR_MS = 3_000
 const MENSAGEM_INICIANDO_SERVIDOR =
-  'Iniciando o servidor… no primeiro acesso isso pode levar até 50 segundos.'
+  'Iniciando o servidor… no primeiro acesso isso pode levar alguns minutos.'
 
 interface Props {
   /** Deve rejeitar com o erro da API para que o formulário o exiba. */
