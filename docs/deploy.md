@@ -104,15 +104,16 @@ O repositório já traz o Blueprint `render.yaml` na raiz, pré-configurado com:
    - **Se o seu serviço no Render recebeu outro nome/URL**, atualize o campo `destination` em `frontend/vercel.json` para a URL real do seu serviço antes de concluir o deploy.
 5. Clique em **Deploy** e teste o login acessando a URL gerada pela Vercel.
 
-### Passo 4 — Reduzir o cold start da demo (keepalive no GitHub Actions)
+### Passo 4 — Manter a API acordada (UptimeRobot)
 
-O workflow `.github/workflows/demo-keepalive.yml` já vem ativo no repositório:
-- De segunda a sábado, das 08h às 20h (BRT), faz `GET /actuator/health/liveness` a cada 10 minutos para manter o container do **Render** acordado sem consultar o PostgreSQL (preservando a cota gratuita de compute do **Neon**).
-- A cada 3 dias (ou ao rodar manualmente), valida também `GET /actuator/health` completo.
+Um monitor gratuito no [UptimeRobot](https://uptimerobot.com) chama a API a cada 5 minutos, antes que o Render a hiberne, e avisa por e-mail se a demo cair:
 
-Ele usa `https://karter-api.onrender.com` por padrão. Se a sua API tem outra URL, crie a variável `DEMO_API_URL` em **Settings → Secrets and variables → Actions → Variables**.
+1. Crie um monitor do tipo **HTTP(s)** com a URL `https://<seu-servico>.onrender.com/actuator/health/liveness`.
+2. Mantenha o intervalo de **5 minutos**.
 
-**Não conte só com ele:** o GitHub atrasa e pula agendamentos (em dezembro de 2026 rodou cerca de 4 vezes por dia, em vez de a cada 10 minutos) e os desativa após 60 dias sem atividade em repositório público. Para manter a demo realmente acordada, use um serviço gratuito de monitoramento, como o UptimeRobot, chamando `/actuator/health/liveness` a cada 5 minutos (rota que não consulta o banco).
+- Use `/actuator/health/liveness`, e não `/actuator/health`: a primeira não consulta o PostgreSQL, o que preserva a cota gratuita de compute do **Neon**.
+- O plano gratuito do Render dá 750 horas por mês, e um serviço ligado direto usa até 744. Por isso, mantenha só um serviço gratuito ativo no workspace.
+- Não use agendamento do GitHub Actions para isso: já foi testado aqui e rodava cerca de 4 vezes por dia, em vez de a cada 10 minutos.
 
 ---
 
