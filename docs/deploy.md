@@ -112,12 +112,12 @@ O workflow `.github/workflows/demo-keepalive.yml` já vem ativo no repositório:
 
 Ele usa `https://karter-api.onrender.com` por padrão. Se a sua API tem outra URL, crie a variável `DEMO_API_URL` em **Settings → Secrets and variables → Actions → Variables**.
 
-O GitHub pode atrasar ou pular agendamentos, e os desativa após 60 dias sem atividade em repositório público. Por isso o cold start fica raro no horário coberto, mas não impossível.
+**Não conte só com ele:** o GitHub atrasa e pula agendamentos (em dezembro de 2026 rodou cerca de 4 vezes por dia, em vez de a cada 10 minutos) e os desativa após 60 dias sem atividade em repositório público. Para manter a demo realmente acordada, use um agendador confiável (cron em um servidor ou serviço de monitoramento) chamando `/actuator/health/liveness` a cada 10 minutos.
 
 ---
 
 ## Notas sobre o ambiente de demonstração
 
-- **Cold start do Render (plano gratuito):** após cerca de 15 minutos sem requisições, a instância da API hiberna. A primeira requisição depois disso leva aproximadamente **50 segundos** enquanto o container acorda; as chamadas seguintes voltam ao tempo normal. A tela de espera mostra os segundos decorridos e, após 90 segundos sem resposta, exibe um erro com **Tentar novamente**.
+- **Cold start do Render (plano gratuito):** após cerca de 15 minutos sem requisições, a instância da API hiberna. A primeira requisição depois disso espera o container acordar; em dezembro de 2026, antes do cache de classes, isso levava **mais de 3 minutos**, porque o plano tem só 0,1 CPU e o início da API consome muita CPU. O `backend/Dockerfile` gera um cache de classes (AppCDS) no build e limita a JVM ao compilador rápido (C1) para reduzir esse tempo (de 312 s para 90 s em teste local com 0,1 CPU). A tela de espera mostra os segundos decorridos, tenta de novo sozinha até 2 vezes (cada tentativa espera até 90 s) e só então exibe um erro com **Tentar novamente**.
 - **Reset automático diário:** quando a API roda com o perfil `demo`, os dados do banco são restaurados para o estado inicial fictício todos os dias às **03:00 (horário de Brasília / BRT)**.
 - **Credenciais da demonstração:** `admin@karter.dev` (administrador) e `funcionario@karter.dev` (funcionário), ambos com senha `karter123`. Com `VITE_DEMO_MODE=true`, a tela de login exibe botões para testar esses perfis diretamente. No perfil `demo`, essas duas contas padrão ficam protegidas contra alteração de senha, edição ou desativação (`409 Conflict`), enquanto novos usuários cadastrados durante os testes podem ser editados e alterar a própria senha normalmente.
