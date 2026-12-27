@@ -7,7 +7,7 @@ import { mensagemDeErro } from '@/lib/http'
 
 const ATRASO_AVISO_SERVIDOR_S = 3
 const MENSAGEM_INICIANDO_SERVIDOR =
-  'Iniciando o servidor… no primeiro acesso isso pode levar até 50 segundos.'
+  'Iniciando o servidor… no primeiro acesso isso pode levar alguns minutos.'
 
 interface Props {
   erro?: unknown

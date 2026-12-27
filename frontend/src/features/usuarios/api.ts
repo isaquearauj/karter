@@ -1,4 +1,4 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { http } from '@/lib/http'
 import { TAMANHO_PAGINA, type Pagina } from '@/lib/pagina'
@@ -38,8 +38,8 @@ const chaves = {
   lista: (filtro: FiltroUsuarios) => ['usuarios', 'lista', filtro] as const,
 }
 
-export function useUsuarios(filtro: FiltroUsuarios) {
-  return useQuery({
+export function consultaUsuarios(filtro: FiltroUsuarios) {
+  return queryOptions({
     queryKey: chaves.lista(filtro),
     queryFn: ({ signal }) =>
       http<Pagina<Usuario>>('/usuarios', {
@@ -48,6 +48,10 @@ export function useUsuarios(filtro: FiltroUsuarios) {
       }),
     placeholderData: keepPreviousData,
   })
+}
+
+export function useUsuarios(filtro: FiltroUsuarios) {
+  return useQuery(consultaUsuarios(filtro))
 }
 
 export function useCriarUsuario() {

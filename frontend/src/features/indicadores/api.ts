@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query'
 
 import { http } from '@/lib/http'
 
@@ -48,8 +48,8 @@ const chaves = {
   consulta: (filtro: FiltroIndicadores) => ['indicadores', filtro] as const,
 }
 
-export function useIndicadores(filtro: FiltroIndicadores, habilitado = true) {
-  return useQuery({
+export function consultaIndicadores(filtro: FiltroIndicadores) {
+  return queryOptions({
     queryKey: chaves.consulta(filtro),
     queryFn: ({ signal }) =>
       http<Indicadores>('/indicadores', {
@@ -59,7 +59,10 @@ export function useIndicadores(filtro: FiltroIndicadores, habilitado = true) {
         },
         signal,
       }),
-    enabled: habilitado,
     placeholderData: keepPreviousData,
   })
+}
+
+export function useIndicadores(filtro: FiltroIndicadores, habilitado = true) {
+  return useQuery({ ...consultaIndicadores(filtro), enabled: habilitado })
 }

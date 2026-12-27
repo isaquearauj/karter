@@ -1,4 +1,4 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { apenasDigitos } from '@/lib/formatters'
 import { http } from '@/lib/http'
@@ -30,13 +30,17 @@ function paraRequest(valores: ClienteFormValues) {
   return { ...valores, cpf: apenasDigitos(valores.cpf), telefone: apenasDigitos(valores.telefone) }
 }
 
-export function useClientes(filtro: FiltroClientes) {
-  return useQuery({
+export function consultaClientes(filtro: FiltroClientes) {
+  return queryOptions({
     queryKey: chaves.lista(filtro),
     queryFn: ({ signal }) =>
       http<Pagina<Cliente>>('/clientes', { params: { busca: filtro.busca, pagina: filtro.pagina, tamanho: TAMANHO_PAGINA }, signal }),
     placeholderData: keepPreviousData,
   })
+}
+
+export function useClientes(filtro: FiltroClientes) {
+  return useQuery(consultaClientes(filtro))
 }
 
 /** Cadastra (sem `id`) ou atualiza (com `id`) um cliente. */
@@ -47,7 +51,12 @@ export function useSalvarCliente() {
       id === undefined
         ? http<Cliente>('/clientes', { method: 'POST', body: paraRequest(valores) })
         : http<Cliente>(`/clientes/${id}`, { method: 'PUT', body: paraRequest(valores) }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: chaves.todos }),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: chaves.todos }),
+        queryClient.invalidateQueries({ queryKey: ['locacoes'] }),
+      ])
+    },
   })
 }
 
@@ -55,6 +64,11 @@ export function useExcluirCliente() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (id: number) => http<void>(`/clientes/${id}`, { method: 'DELETE' }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: chaves.todos }),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: chaves.todos }),
+        queryClient.invalidateQueries({ queryKey: ['locacoes'] }),
+      ])
+    },
   })
 }

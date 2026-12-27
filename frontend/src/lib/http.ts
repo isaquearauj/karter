@@ -25,6 +25,13 @@ export class ApiError extends Error {
   }
 }
 
+/** O servidor não respondeu dentro de `tempoLimiteMs`. */
+export class TempoEsgotadoError extends ApiError {
+  constructor() {
+    super(0, 'O servidor demorou demais para responder. Tente novamente.')
+  }
+}
+
 const MENSAGEM_PADRAO = 'Não foi possível concluir a operação. Tente novamente.'
 
 type Parametros = Record<string, string | number | undefined>
@@ -111,7 +118,7 @@ export async function http<T>(caminho: string, opcoes: Opcoes = {}): Promise<T> 
     const nome = nomeDoErro(erro)
     if (nome === 'AbortError') throw erro
     if (nome === 'TimeoutError') {
-      throw new ApiError(0, 'O servidor demorou demais para responder. Tente novamente.')
+      throw new TempoEsgotadoError()
     }
     throw new ApiError(0, 'Sem conexão com o servidor. Verifique se a API está no ar.')
   }

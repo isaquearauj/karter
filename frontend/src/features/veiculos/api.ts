@@ -1,4 +1,4 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { http } from '@/lib/http'
 import { TAMANHO_PAGINA, type Pagina } from '@/lib/pagina'
@@ -40,8 +40,8 @@ const chaves = {
   resumo: (categoria?: CategoriaVeiculo) => ['veiculos', 'disponibilidade', 'resumo', categoria ?? 'TODAS'] as const,
 }
 
-export function useDisponibilidadeFrota(filtro: FiltroDisponibilidade) {
-  return useQuery({
+export function consultaDisponibilidadeFrota(filtro: FiltroDisponibilidade) {
+  return queryOptions({
     queryKey: chaves.lista(filtro),
     queryFn: ({ signal }) =>
       http<Pagina<Veiculo>>('/veiculos', {
@@ -58,8 +58,12 @@ export function useDisponibilidadeFrota(filtro: FiltroDisponibilidade) {
   })
 }
 
-export function useResumoDisponibilidade(categoria?: CategoriaVeiculo) {
-  return useQuery({
+export function useDisponibilidadeFrota(filtro: FiltroDisponibilidade) {
+  return useQuery(consultaDisponibilidadeFrota(filtro))
+}
+
+export function consultaResumoDisponibilidade(categoria?: CategoriaVeiculo) {
+  return queryOptions({
     queryKey: chaves.resumo(categoria),
     queryFn: ({ signal }) =>
       http<DisponibilidadeResumo>('/veiculos/disponibilidade', {
@@ -68,6 +72,10 @@ export function useResumoDisponibilidade(categoria?: CategoriaVeiculo) {
       }),
     placeholderData: keepPreviousData,
   })
+}
+
+export function useResumoDisponibilidade(categoria?: CategoriaVeiculo) {
+  return useQuery(consultaResumoDisponibilidade(categoria))
 }
 
 export interface FiltroVeiculos {
@@ -85,8 +93,8 @@ function paraRequest(valores: VeiculoFormValues) {
   }
 }
 
-export function useVeiculos(filtro: FiltroVeiculos) {
-  return useQuery({
+export function consultaVeiculos(filtro: FiltroVeiculos) {
+  return queryOptions({
     queryKey: ['veiculos', 'lista', filtro] as const,
     queryFn: ({ signal }) =>
       http<Pagina<Veiculo>>('/veiculos', {
@@ -97,6 +105,10 @@ export function useVeiculos(filtro: FiltroVeiculos) {
   })
 }
 
+export function useVeiculos(filtro: FiltroVeiculos) {
+  return useQuery(consultaVeiculos(filtro))
+}
+
 /** Cadastra (sem `id`) ou atualiza (com `id`) um veículo. */
 export function useSalvarVeiculo() {
   const queryClient = useQueryClient()
@@ -105,7 +117,13 @@ export function useSalvarVeiculo() {
       id === undefined
         ? http<Veiculo>('/veiculos', { method: 'POST', body: paraRequest(valores) })
         : http<Veiculo>(`/veiculos/${id}`, { method: 'PUT', body: paraRequest(valores) }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: chaves.todos }),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: chaves.todos }),
+        queryClient.invalidateQueries({ queryKey: ['locacoes'] }),
+        queryClient.invalidateQueries({ queryKey: ['indicadores'] }),
+      ])
+    },
   })
 }
 
@@ -113,7 +131,13 @@ export function useExcluirVeiculo() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (id: number) => http<void>(`/veiculos/${id}`, { method: 'DELETE' }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: chaves.todos }),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: chaves.todos }),
+        queryClient.invalidateQueries({ queryKey: ['locacoes'] }),
+        queryClient.invalidateQueries({ queryKey: ['indicadores'] }),
+      ])
+    },
   })
 }
 

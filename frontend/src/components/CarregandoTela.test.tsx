@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { CarregandoTela } from './CarregandoTela'
 
-const AVISO_COLD_START = 'Iniciando o servidor… no primeiro acesso isso pode levar até 50 segundos.'
+const AVISO_COLD_START = 'Iniciando o servidor… no primeiro acesso isso pode levar alguns minutos.'
 
 describe('CarregandoTela', () => {
   afterEach(() => {

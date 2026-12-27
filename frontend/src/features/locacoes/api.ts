@@ -1,4 +1,4 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { http } from '@/lib/http'
 import { TAMANHO_PAGINA, type Pagina } from '@/lib/pagina'
@@ -53,8 +53,8 @@ const chaves = {
   veiculosDisponiveis: ['locacoes', 'veiculos-disponiveis'] as const,
 }
 
-export function useLocacoes(filtro: FiltroLocacoes) {
-  return useQuery({
+export function consultaLocacoes(filtro: FiltroLocacoes) {
+  return queryOptions({
     queryKey: chaves.lista(filtro),
     queryFn: ({ signal }) =>
       http<Pagina<Locacao>>('/locacoes', {
@@ -68,6 +68,10 @@ export function useLocacoes(filtro: FiltroLocacoes) {
       }),
     placeholderData: keepPreviousData,
   })
+}
+
+export function useLocacoes(filtro: FiltroLocacoes) {
+  return useQuery(consultaLocacoes(filtro))
 }
 
 export function useClientesParaLocacao(habilitado: boolean) {

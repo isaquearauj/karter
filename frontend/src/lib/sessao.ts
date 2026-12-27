@@ -1,6 +1,6 @@
 import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { ApiError, http } from '@/lib/http'
+import { ApiError, http, TempoEsgotadoError } from '@/lib/http'
 
 export type PerfilUsuario = 'ADMIN' | 'FUNCIONARIO'
 
@@ -13,8 +13,21 @@ export interface UsuarioLogado {
 
 export const CHAVE_SESSAO = ['auth', 'me'] as const
 
-/** Cobre com folga o cold start da API na demo (cerca de 50 s) sem deixar a espera indefinida. */
+/** Limite de cada tentativa: evita que uma requisição presa deixe a espera indefinida. */
 const TEMPO_LIMITE_SESSAO_MS = 90_000
+const MAX_NOVAS_TENTATIVAS_SESSAO = 2
+const STATUS_SERVIDOR_INICIANDO = new Set([502, 503, 504])
+
+/**
+ * A API gratuita da demo pode levar mais de 90 s para acordar. Enquanto o erro indicar que ela
+ * está iniciando, tenta de novo sozinho em vez de pedir que a pessoa clique.
+ */
+export function deveTentarSessaoDeNovo(falhas: number, erro: unknown): boolean {
+  const iniciando =
+    erro instanceof TempoEsgotadoError ||
+    (erro instanceof ApiError && STATUS_SERVIDOR_INICIANDO.has(erro.status))
+  return iniciando && falhas < MAX_NOVAS_TENTATIVAS_SESSAO
+}
 
 export const MENSAGEM_SESSAO_EXPIRADA = 'Sua sessão expirou. Entre novamente.'
 
@@ -113,7 +126,8 @@ export function useSessao() {
         throw erro
       }
     },
-    retry: false,
+    retry: deveTentarSessaoDeNovo,
+    retryDelay: 5_000,
     staleTime: 60_000,
   })
 }

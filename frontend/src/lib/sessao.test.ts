@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { isContaDemoProtegida, rotaInicialPorPerfil, sanitizarDestinoVoltar } from './sessao'
+import { deveTentarSessaoDeNovo, isContaDemoProtegida, rotaInicialPorPerfil, sanitizarDestinoVoltar } from './sessao'
+import { ApiError, TempoEsgotadoError } from './http'
 
 describe('rotaInicialPorPerfil', () => {
   it('direciona ADMIN para /painel e FUNCIONARIO para /locacoes', () => {
@@ -45,5 +46,18 @@ describe('sanitizarDestinoVoltar', () => {
     '/cadastro?voltar=/painel',
   ])('rejeita destino inseguro ou inválido (%s)', (destino) => {
     expect(sanitizarDestinoVoltar(destino)).toBeNull()
+  })
+})
+
+describe('deveTentarSessaoDeNovo', () => {
+  it('insiste enquanto o servidor está iniciando, até o limite de tentativas', () => {
+    expect(deveTentarSessaoDeNovo(0, new TempoEsgotadoError())).toBe(true)
+    expect(deveTentarSessaoDeNovo(1, new ApiError(502, 'Bad gateway'))).toBe(true)
+    expect(deveTentarSessaoDeNovo(2, new TempoEsgotadoError())).toBe(false)
+  })
+
+  it('não insiste em outros erros', () => {
+    expect(deveTentarSessaoDeNovo(0, new ApiError(0, 'Sem conexão'))).toBe(false)
+    expect(deveTentarSessaoDeNovo(0, new ApiError(500, 'Erro interno'))).toBe(false)
   })
 })

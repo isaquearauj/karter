@@ -1,4 +1,4 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { http } from '@/lib/http'
 import { TAMANHO_PAGINA, type Pagina } from '@/lib/pagina'
@@ -57,8 +57,8 @@ const chaves = {
   resumo: (filtro: FiltroResumoFinanceiro) => ['lancamentos', 'resumo', filtro] as const,
 }
 
-export function useLancamentos(filtro: FiltroLancamentos, habilitado = true) {
-  return useQuery({
+export function consultaLancamentos(filtro: FiltroLancamentos) {
+  return queryOptions({
     queryKey: chaves.lista(filtro),
     queryFn: ({ signal }) =>
       http<Pagina<Lancamento>>('/lancamentos', {
@@ -71,13 +71,16 @@ export function useLancamentos(filtro: FiltroLancamentos, habilitado = true) {
         },
         signal,
       }),
-    enabled: habilitado,
     placeholderData: keepPreviousData,
   })
 }
 
-export function useResumoFinanceiro(filtro: FiltroResumoFinanceiro, habilitado = true) {
-  return useQuery({
+export function useLancamentos(filtro: FiltroLancamentos, habilitado = true) {
+  return useQuery({ ...consultaLancamentos(filtro), enabled: habilitado })
+}
+
+export function consultaResumoFinanceiro(filtro: FiltroResumoFinanceiro) {
+  return queryOptions({
     queryKey: chaves.resumo(filtro),
     queryFn: ({ signal }) =>
       http<ResumoFinanceiro>('/lancamentos/resumo', {
@@ -88,9 +91,12 @@ export function useResumoFinanceiro(filtro: FiltroResumoFinanceiro, habilitado =
         },
         signal,
       }),
-    enabled: habilitado,
     placeholderData: keepPreviousData,
   })
+}
+
+export function useResumoFinanceiro(filtro: FiltroResumoFinanceiro, habilitado = true) {
+  return useQuery({ ...consultaResumoFinanceiro(filtro), enabled: habilitado })
 }
 
 export function useRegistrarLancamento() {

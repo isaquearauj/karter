@@ -29,11 +29,12 @@ Cada módulo tem **uma rota**: cadastro, edição e exclusão acontecem em modal
 - Em qualquer rota protegida (fora de `/auth/me`, `/auth/login`, `/auth/cadastro` e `/auth/logout`), uma resposta `401` dispara o handler global registrado em `main.tsx`: limpa todo o cache do `QueryClient`, redireciona para `/login?voltar=<rota-atual>` e exibe o aviso `"Sua sessão expirou. Entre novamente."`.
 - Sempre com TanStack Query: `useQuery` para ler, `useMutation` para gravar. Nunca `useEffect` + `useState` para buscar dados.
 - Cada feature exporta hooks (`useClientes`, `useSalvarCliente`); componentes não conhecem URLs.
+- A consulta inicial de cada página fica em uma função `consulta…` (`queryOptions`) no `api.ts`, usada pelo hook e por `src/app/preCarregamento.ts`, que busca os dados das outras páginas em segundo plano após o login. Página nova no menu: registre a consulta lá, com os mesmos filtros iniciais da página.
 - Após gravar, invalide as consultas do módulo (`queryClient.invalidateQueries`).
 
 **Sessão e proteção de rotas**
 - Os hooks e utilitários compartilhados de sessão ficam em `@/lib/sessao` (`useSessao`, `useLogin`, `useCadastro`, `useLogout`, `useAlterarSenha`, `rotaInicialPorPerfil`, `sanitizarDestinoVoltar`), para que `app/` e outras features possam ler a sessão ou os tipos de perfil sem importar de outra feature.
-- `useSessao()` consulta `GET /auth/me` e trata `401` como `null` ("sem sessão"), nunca como erro de tela. A espera é limitada a 90 s (`tempoLimiteMs` do `http()`); depois disso, a tela mostra erro com "Tentar novamente". Nenhum dado de usuário ou token vai para `localStorage`/`sessionStorage`.
+- `useSessao()` consulta `GET /auth/me` e trata `401` como `null` ("sem sessão"), nunca como erro de tela. Cada tentativa espera até 90 s (`tempoLimiteMs` do `http()`) e, se o servidor ainda estiver iniciando (tempo esgotado, `502`, `503` ou `504`), repete sozinha até 2 vezes; depois disso, a tela mostra erro com "Tentar novamente". Nenhum dado de usuário ou token vai para `localStorage`/`sessionStorage`.
 - `useLogout()` chama `POST /auth/logout` (tratando `401` como sessão já encerrada) e o chamador limpa todo o cache do `QueryClient` (`limparSessaoNoCache`) enquanto navega para `/login` limpo; o backend já rotaciona o cookie `XSRF-TOKEN` na própria resposta do logout.
 - A guarda de rotas fica em `src/app/components/RotaProtegida.tsx`:
   - Enquanto `useSessao()` resolve, exibe `CarregandoTela` (evita piscar `/login`).

@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { ChevronDownIcon, KeyRoundIcon, LogOutIcon, UserIcon } from 'lucide-react'
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 
@@ -22,6 +22,8 @@ import {
   useSessao,
 } from '@/lib/sessao'
 import { cn } from '@/lib/utils'
+
+import { preCarregarRota, preCarregarRotas } from '../preCarregamento'
 
 const AlterarSenhaModal = lazy(() => import('@/features/auth/components/AlterarSenhaModal'))
 
@@ -53,6 +55,18 @@ export function AppLayout() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const [modalSenha, setModalSenha] = useState<ModalSenha | null>(null)
+
+  const perfil = usuario?.perfil
+  useEffect(() => {
+    if (!perfil) return
+    const controle = new AbortController()
+    const rotas = MENU.filter((item) => !item.somenteAdmin || perfil === 'ADMIN').map((item) => item.para)
+    // A página aberta vem primeiro: as demais só começam depois que ela terminar de carregar.
+    const aberta = window.location.pathname
+    rotas.sort((a, b) => Number(b === aberta) - Number(a === aberta))
+    void preCarregarRotas(queryClient, rotas, controle.signal)
+    return () => controle.abort()
+  }, [queryClient, perfil])
 
   const itensVisiveis = MENU.filter((item) => !item.somenteAdmin || usuario?.perfil === 'ADMIN')
 
@@ -124,6 +138,8 @@ export function AppLayout() {
               <NavLink
                 key={para}
                 to={para}
+                onPointerEnter={() => void preCarregarRota(queryClient, para)}
+                onFocus={() => void preCarregarRota(queryClient, para)}
                 className={({ isActive }) =>
                   cn(
                     'flex min-h-11 items-center border-y-[3px] border-transparent px-3 font-medium text-header-muted transition-colors hover:text-header-foreground lg:min-h-16 lg:px-3.5',
